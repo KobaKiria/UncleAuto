@@ -19,7 +19,10 @@ namespace UncleAuto.Controllers
         public ActionResult CarDetails(int VehicleId)
         {
             var car = _vehicleRepository.GetCarById(VehicleId);
+            car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(VehicleId);
+
             return View(car);
         }
+
     }
 }

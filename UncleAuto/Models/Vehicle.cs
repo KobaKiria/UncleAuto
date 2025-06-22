@@ -37,7 +37,8 @@ namespace UncleAuto.Models
         public Category Category { get; set; } 
         public DriveWheels DriveWheels { get; set; } 
         public InteriorMaterial InteriorMaterial { get; set; } 
-        public decimal EngineVolume { get; set; } 
+        public decimal EngineVolume { get; set; }
+        public Features.CarComfort CarComfortFeatures { get; set; }
     }
 
         public enum Color { Black, White, Grey, Silver, Red, Blue, Green, Yellow, Orange, Brown, Beige, Gold, Burgundy, DarkBlue, LightBlue, DarkGreen, LightGreen, Purple, Pink, Other }

@@ -56,18 +56,22 @@ textarea {
     margin-top: auto; /* ათავსებს ამ ტექსტს (მაგ. დამატების თარიღს) card-body-ის ქვედა ნაწილში */
 }
 
-.vehicle-image-container {
+.car-image-container {
+    position: relative;
     width: 100%;
-    height: 450px;
+    height: 100%; /* ✅ add this */
     overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
-.vehicle-image-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+    .car-image-container img {
+        width: 100%;
+        height: 100%; /* ✅ add this */
+        object-fit: cover;
+    }
+
+.row.align-items-stretch {
+    display: flex;
+    flex-wrap: wrap;
 }
