@@ -40,5 +40,41 @@ namespace UncleAuto.Repository
                 return connection.Query<CarComfort>("GetCarComfortByCarId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
             }
         }
+        public CarInterior GetCarInteriorByCarId(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<CarInterior>("GetCarInteriorByCarId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public CarMultimedia GetCarMultimediaByCarId(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<CarMultimedia>("GetCarMultimediaByCarId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public CarSafety GetCarSafetyByCarId(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<CarSafety>("GetCarSafetyByCarId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public CarOtherFeature GetCarOtherFeaturesByCarId(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<CarOtherFeature>("GetCarOtherFeaturesByCarId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
     }
 }

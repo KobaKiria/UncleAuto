@@ -15,9 +15,9 @@
 
 @if (Model == null)
 {
-<div class="alert alert-warning">
-    მანქანის დეტალები ვერ მოიძებნა.
-</div>
+    <div class="alert alert-warning">
+        მანქანის დეტალები ვერ მოიძებნა.
+    </div>
 }
 else
 {
@@ -32,8 +32,8 @@ else
         <div class="col-md-6 d-flex">
             <div class="car-image-container w-100 h-100">
                 @{
-                string imageVirtualPath = "/UcleAutoPhotos/";
-                var imageUrl = !string.IsNullOrEmpty(Model.MainPhoto) ? imageVirtualPath + Model.MainPhoto : Url.Content("~/images/placeholder.jpg");
+                    string imageVirtualPath = "/UcleAutoPhotos/";
+                    var imageUrl = !string.IsNullOrEmpty(Model.MainPhoto) ? imageVirtualPath + Model.MainPhoto : Url.Content("~/images/placeholder.jpg");
                 }
                 <img src="@imageUrl" class="img-fluid rounded w-100 h-100" alt="@Model.Title"
                      onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
@@ -108,7 +108,7 @@ else
                                             @Model.EngineVolume.ToString("0.0")
                                             @if (Model.Turbo)
                                             {
-                                            <span>(Turbo)</span>
+                                                <span>(Turbo)</span>
                                             }
                                         </strong>
                                     </div>
@@ -205,79 +205,227 @@ else
                     <h4 class="mb-0">Features</h4>
                 </div>
                 <div class="card-body">
-                    @if (Model.CarComfortFeatures != null)
-                    {
-                    <h5 class="mt-0 mb-3 text-muted">Comfort</h5>
                     <div class="row">
-                        @if (Model.CarComfortFeatures.ClimateControl)
+                        @if (Model.CarComfortFeatures != null)
                         {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Climate Control</span>
-                        </div>
+                            <div class="col-md-2 mb-4">
+                                <h5 class="mt-0 mb-3 text-muted">Comfort</h5>
+                                <div class="row">
+                                    @if (Model.CarComfortFeatures.ClimateControl)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Climate Control</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.HeatedSteeringWheel)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Heated Steering Wheel</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.HeatedSeats)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Heated Seats</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.VentilatedSeats)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Ventilated Seats</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.ElectricWindows)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Electric Windows</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.ElectricMirrors)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Electric Mirrors</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.PowerSteering)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Power Steering</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.CentralLocking)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Central Locking</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarComfortFeatures.StartStopSystem)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Start/Stop System</span>
+                                        </div>
+                                    }
+                                    @if (!Model.CarComfortFeatures.ClimateControl && !Model.CarComfortFeatures.HeatedSteeringWheel &&
+                                        !Model.CarComfortFeatures.HeatedSeats && !Model.CarComfortFeatures.VentilatedSeats &&
+                                        !Model.CarComfortFeatures.ElectricWindows && !Model.CarComfortFeatures.ElectricMirrors &&
+                                        !Model.CarComfortFeatures.PowerSteering && !Model.CarComfortFeatures.CentralLocking &&
+                                        !Model.CarComfortFeatures.StartStopSystem)
+                                    {
+                                        <div class="col-12 text-muted">No specific comfort features listed.</div>
+                                    }
+                                </div>
+                            </div>
                         }
-                        @if (Model.CarComfortFeatures.HeatedSteeringWheel)
+
+                        @if (Model.CarInteriorFeatures != null)
                         {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Heated Steering Wheel</span>
-                        </div>
+                            <div class="col-md-2 mb-4">
+                                <h5 class="mt-0 mb-3 text-muted">Interior</h5>
+                                <div class="row">
+                                    @if (Model.CarInteriorFeatures.Sunroof)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Sunroof</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarInteriorFeatures.SeatHeating)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Seat Heating</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarInteriorFeatures.SeatMemory)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Seat Memory</span>
+                                        </div>
+                                    }
+                                    @if (!Model.CarInteriorFeatures.Sunroof && !Model.CarInteriorFeatures.SeatHeating && !Model.CarInteriorFeatures.SeatMemory)
+                                    {
+                                        <div class="col-12 text-muted">No specific interior features listed.</div>
+                                    }
+                                </div>
+                            </div>
                         }
-                        @if (Model.CarComfortFeatures.HeatedSeats)
+
+                        @if (Model.CarMultimediaFeatures != null)
                         {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Heated Seats</span>
-                        </div>
+                            <div class="col-md-2 mb-4">
+                                <h5 class="mt-0 mb-3 text-muted">Multimedia</h5>
+                                <div class="row">
+                                    @if (Model.CarMultimediaFeatures.CDPlayer)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">CD Player</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarMultimediaFeatures.AUX)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">AUX</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarMultimediaFeatures.Bluetooth)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Bluetooth</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarMultimediaFeatures.OnBoardComputer)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">On-Board Computer</span>
+                                        </div>
+                                    }
+                                    @if (!Model.CarMultimediaFeatures.CDPlayer && !Model.CarMultimediaFeatures.AUX &&
+                                        !Model.CarMultimediaFeatures.Bluetooth && !Model.CarMultimediaFeatures.OnBoardComputer)
+                                    {
+                                        <div class="col-12 text-muted">No specific multimedia features listed.</div>
+                                    }
+                                </div>
+                            </div>
                         }
-                        @if (Model.CarComfortFeatures.VentilatedSeats)
+
+                        @if (Model.CarSafetyFeatures != null)
                         {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Ventilated Seats</span>
-                        </div>
+                            <div class="col-md-2 mb-4">
+                                <h5 class="mt-0 mb-3 text-muted">Safety</h5>
+                                <div class="row">
+                                    @if (Model.CarSafetyFeatures.ABS)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">ABS</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarSafetyFeatures.StabilityControlSystem)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Stability Control System</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarSafetyFeatures.Airbags)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Airbags</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarSafetyFeatures.CentralLockingSystem)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Central Locking System</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarSafetyFeatures.ParkingSensors)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Parking Sensors</span>
+                                        </div>
+                                    }
+                                    @if (!Model.CarSafetyFeatures.ABS && !Model.CarSafetyFeatures.StabilityControlSystem &&
+                                        !Model.CarSafetyFeatures.Airbags && !Model.CarSafetyFeatures.CentralLockingSystem &&
+                                        !Model.CarSafetyFeatures.ParkingSensors)
+                                    {
+                                        <div class="col-12 text-muted">No specific safety features listed.</div>
+                                    }
+                                </div>
+                            </div>
                         }
-                        @if (Model.CarComfortFeatures.ElectricWindows)
+
+                        @if (Model.CarOtherFeatures != null)
                         {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Electric Windows</span>
-                        </div>
-                        }
-                        @if (Model.CarComfortFeatures.ElectricMirrors)
-                        {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Electric Mirrors</span>
-                        </div>
-                        }
-                        @if (Model.CarComfortFeatures.PowerSteering)
-                        {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Power Steering</span>
-                        </div>
-                        }
-                        @if (Model.CarComfortFeatures.CentralLocking)
-                        {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Central Locking</span>
-                        </div>
-                        }
-                        @if (Model.CarComfortFeatures.StartStopSystem)
-                        {
-                        <div class="col-12 mb-2 d-flex align-items-center">
-                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Start/Stop System</span>
-                        </div>
-                        }
-                        @if (!Model.CarComfortFeatures.ClimateControl && !Model.CarComfortFeatures.HeatedSteeringWheel &&
-                        !Model.CarComfortFeatures.HeatedSeats && !Model.CarComfortFeatures.VentilatedSeats &&
-                        !Model.CarComfortFeatures.ElectricWindows && !Model.CarComfortFeatures.ElectricMirrors &&
-                        !Model.CarComfortFeatures.PowerSteering && !Model.CarComfortFeatures.CentralLocking &&
-                        !Model.CarComfortFeatures.StartStopSystem)
-                        {
-                        <div class="col-12 text-muted">No specific comfort features listed.</div>
+                            <div class="col-md-2 mb-4">
+                                <h5 class="mt-0 mb-3 text-muted">Other</h5>
+                                <div class="row">
+                                    @if (Model.CarOtherFeatures.AlloyWheels)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Alloy Wheels</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarOtherFeatures.CruiseControl)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Cruise Control</span>
+                                        </div>
+                                    }
+                                    @if (Model.CarOtherFeatures.LightSensor)
+                                    {
+                                        <div class="col-12 mb-2 d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill me-2 text-success"></i> <span class="small">Light Sensor</span>
+                                        </div>
+                                    }
+                                    @if (!Model.CarOtherFeatures.AlloyWheels && !Model.CarOtherFeatures.CruiseControl && !Model.CarOtherFeatures.LightSensor)
+                                    {
+                                        <div class="col-12 text-muted">No specific other features listed.</div>
+                                    }
+                                </div>
+                            </div>
                         }
                     </div>
-                    }
                 </div>
             </div>
         </div>
     </div>
-
 </div>
 }
 
