@@ -1,0 +1,252 @@
+﻿@model UncleAuto.Models.Vehicle
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (Model == null)
+    {
+        ViewBag.Title = "Vehicle Not Found";
+    }
+    else
+    {
+        ViewBag.Title = Model.Title + " - " + Model.Year + " Details";
+    }
+}
+
+@if (Model == null)
+{
+    <div class="alert alert-warning">
+        მანქანის დეტალები ვერ მოიძებნა.
+    </div>
+}
+else
+{
+    <div class="container mt-4">
+        <div class="row mb-2">
+            <div class="col-12">
+                <h2 class="mb-0">@Model.Title <small class="text-muted">@Model.Year</small></h2>
+            </div>
+        </div>
+
+        <div class="row mb-4 align-items-stretch">
+            <div class="col-md-6 d-flex">
+                <div class="car-image-container w-100 h-100">
+                    @{
+                        string imageVirtualPath = "/UcleAutoPhotos/";
+                        var imageUrl = !string.IsNullOrEmpty(Model.MainPhoto) ? imageVirtualPath + Model.MainPhoto : Url.Content("~/images/placeholder.jpg");
+                    }
+                    <img src="@imageUrl" class="img-fluid rounded w-100 h-100" alt="@Model.Title"
+                         onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
+                </div>
+            </div>
+
+            <div class="col-md-6 d-flex">
+                <div class="d-flex flex-column w-100 h-100">
+                    <div class="mb-3">
+                        <h2 class="text-success">
+                            $@Model.Price.ToString("N0")
+                        </h2>
+                    </div>
+
+                    <div class="card shadow-sm flex-grow-1 d-flex flex-column">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Key Information</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-speedometer2 me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">Mileage</div>
+                                            <strong>@Model.Mileage.ToString("N0") km</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-gear me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">Transmission</div>
+                                            <strong>@Model.TransmissionType.ToString()</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-fuel-pump me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">Fuel Type</div>
+                                            <strong>@Model.FuelType.ToString()</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-palette-fill me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">Color</div>
+                                            <strong>@Model.ExteriorColor.ToString()</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-speedometer me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">CC</div>
+                                            <strong>@Model.MotorcycleCC</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-cpu me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">Cylinders</div>
+                                            <strong>@Model.Cylinders</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-hash me-2 fs-5"></i>
+                                        <div>
+                                            <div class="text-muted small">VIN Code</div>
+                                            <strong>@Model.VinCode</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12 text-start">
+                <div class="d-flex gap-3 text-muted small">
+                    <span><i class="bi bi-clock me-1"></i> @FormatTimeAgo(Model.AddedTime)</span>
+                    <span><i class="bi bi-eye me-1"></i> @Model.ViewedTimes views</span>
+                    <span><i class="bi bi-geo-alt-fill me-1"></i> @Model.Location</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Description Overview</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>@Model.Description</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Features</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @if (Model.MotorcycleComfortFeature != null)
+                            {
+                                <div class="col-md-2 mb-4">
+                                    <h5 class="mt-0 mb-3 text-muted">Comfort</h5>
+                                    <div class="row">
+                                        @if (Model.MotorcycleComfortFeature.Windshield)
+                                        {
+                                            <div class="col-12 mb-2 d-flex align-items-center">
+                                                <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Climate Control</span>
+                                            </div>
+                                        }
+                                        @if (Model.MotorcycleComfortFeature.ElectricStarter)
+                                        {
+                                            <div class="col-12 mb-2 d-flex align-items-center">
+                                                <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Heated Steering Wheel</span>
+                                            </div>
+                                        }
+
+                                        @if (!Model.MotorcycleComfortFeature.Windshield && !Model.MotorcycleComfortFeature.ElectricStarter)
+                                        {
+                                            <div class="col-12 text-muted">No specific comfort features listed.</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.MotorcycleSafetyFeatures != null)
+                            {
+                                <div class="col-md-2 mb-4">
+                                    <h5 class="mt-0 mb-3 text-muted">Safety</h5>
+                                    <div class="row">
+
+                                        @if (Model.MotorcycleSafetyFeatures.ABS)
+                                        {
+                                            <div class="col-12 mb-2 d-flex align-items-center">
+                                                <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">ABS</span>
+                                            </div>
+                                        }
+                                        @if (!Model.MotorcycleSafetyFeatures.ABS)
+                                        {
+                                            <div class="col-12 text-muted">No specific Safety features listed.</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            @if (Model.MotorcycleOtherFeatures != null)
+                            {
+                                <div class="col-md-2 mb-4">
+                                    <h5 class="mt-0 mb-3 text-muted">Other</h5>
+                                    <div class="row">
+                                        @if (Model.MotorcycleOtherFeatures.LuggageRack)
+                                        {
+                                            <div class="col-12 mb-2 d-flex align-items-center">
+                                                <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Luggage Rack</span>
+                                            </div>
+                                        }
+                                        @if (!Model.MotorcycleOtherFeatures.LuggageRack)
+                                        {
+                                            <div class="col-12 text-muted">No specific other features listed.</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@functions {
+    public string FormatTimeAgo(DateTime addedTime)
+    {
+        var timeSpan = DateTime.Now - addedTime;
+
+        if (timeSpan.TotalMinutes < 60)
+        {
+            return $"{timeSpan.Minutes} minute{(timeSpan.Minutes == 1 ? "" : "s")} ago";
+        }
+        else if (timeSpan.TotalHours < 24)
+        {
+            return $"{timeSpan.Hours} hour{(timeSpan.Hours == 1 ? "" : "s")} ago";
+        }
+        else if (timeSpan.TotalDays < 7)
+        {
+            return $"{timeSpan.Days} day{(timeSpan.Days == 1 ? "" : "s")} ago";
+        }
+        else
+        {
+            return addedTime.ToString("yyyy-MM-dd");
+        }
+    }
+}

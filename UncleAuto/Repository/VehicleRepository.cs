@@ -30,6 +30,15 @@ namespace UncleAuto.Repository
                 return connection.Query<Vehicle>("GetCarById", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
             }
         }
+        public Vehicle GetMotorcycleById(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<Vehicle>("GetMotorcycleById", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
 
         public CarComfort GetCarComfortFeatures(int VehicleId)
         {
@@ -74,6 +83,33 @@ namespace UncleAuto.Repository
                 var m = new DynamicParameters();
                 m.Add("VehicleId", VehicleId);
                 return connection.Query<CarOtherFeature>("GetCarOtherFeaturesByCarId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public MotorcycleComfort GetMotorcycleComfort(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<MotorcycleComfort>("GetMotorcycleComfort", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public MotorcycleOtherFeature GetMotorcycleOtherFeatures(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<MotorcycleOtherFeature>("GetMotorcycleOtherFeatures", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public MotorcycleSafetyFeatures GetMotorcycleSafetyFeatures(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
+                return connection.Query<MotorcycleSafetyFeatures>("GetMotorcycleSafetyByMotorcycleId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
             }
         }
     }

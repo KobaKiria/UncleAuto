@@ -204,6 +204,7 @@
     <Compile Include="Models\Features\CarSafety.cs" />
     <Compile Include="Models\Features\MotorcycleComfort.cs" />
     <Compile Include="Models\Features\MotorcycleOtherFeature.cs" />
+    <Compile Include="Models\Features\MotorcycleSafetyFeatures.cs" />
     <Compile Include="Models\Forum.cs" />
     <Compile Include="Models\Vehicle.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -266,6 +267,7 @@
     <Content Include="Views\Forum\New.cshtml" />
     <Content Include="Views\Forum\AddReturn.cshtml" />
     <Content Include="Views\Vehicle\CarDetails.cshtml" />
+    <Content Include="Views\Vehicle\MotorcycleDetails.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

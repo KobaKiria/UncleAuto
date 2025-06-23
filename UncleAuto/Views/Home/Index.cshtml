@@ -4,6 +4,33 @@
     ViewBag.Title = "Home Page";
 }
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    .vehicle-detail-link {
+        cursor: pointer;
+        display: block; /* Make the anchor fill the space */
+        height: 100%; /* Make the anchor take full height of parent */
+        overflow: hidden; /* Hide overflow from scale transform */
+        border-radius: 0.5rem; /* Ensure rounded corners for the container */
+    }
+
+        .vehicle-detail-link img {
+            transition: transform 0.3s ease-in-out; /* Smooth transition for movement */
+            height: 100%; /* Ensure image fills height */
+            object-fit: cover; /* Ensure image covers the area */
+        }
+
+        .vehicle-detail-link:hover img {
+            transform: scale(1.05); /* Subtle zoom effect on hover */
+        }
+
+    /* Additional style to ensure rounded corners on card-img if it's default */
+    .card-img {
+        border-radius: 0.5rem !important; /* Ensure rounded corners on the image itself */
+    }
+    body {
+        background-color: #f5f5f5; /* ან სხვა მონაცრისფრო ტონი */
+    }
+</style>
 <main>
     <div class="container my-4">
         <div class="border rounded p-4 shadow" style="background-color: #fceee3 !important; border-color: #e0c9b9;">
@@ -96,20 +123,17 @@
             foreach (var vehicle in Model)
             {
                 <div class="card shadow-sm h-100">
-                    @* Added h-100 to the card itself *@
                     <div class="row g-0">
                         <div class="col-md-4">
-                            @* This is the NEW image container *@
                             <div class="image-container">
-                                <a href="@Url.Action("CarDetails", "Vehicle", new { VehicleId  = vehicle.Id })">
+                                <a class="vehicle-detail-link" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()">
                                     @{
                                         string imageVirtualPath = "/UcleAutoPhotos/";
                                         var imageUrl = !string.IsNullOrEmpty(vehicle.MainPhoto) ? imageVirtualPath + vehicle.MainPhoto : Url.Content("~/images/placeholder.jpg");
                                     }
-                                    <img src="@imageUrl" class="card-img" alt="@vehicle.Title Photo"> 
+                                    <img src="@imageUrl" class="card-img" alt="@vehicle.Title Photo">
                                 </a>
                             </div>
-                           
                         </div>
 
                         <div class="col-md-8">
@@ -117,7 +141,7 @@
 
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <h5 class="card-title mb-0">
-                                        <a href="@Url.Action("CarDetails", "Vehicle", new { VehicleId  = vehicle.Id })" class="text-decoration-none text-dark">
+                                        <a class="vehicle-detail-link text-decoration-none text-dark" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()">
                                             @vehicle.Title <small class="text-muted">@vehicle.Year</small>
                                         </a>
                                     </h5>
@@ -165,35 +189,45 @@
 </main>
 
 @section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        $(document).ready(function () {
+            $(".vehicle-detail-link").on("click", function (e) {
+                e.preventDefault();
+                var vehicleId = $(this).data("vehicle-id");
+                var vehicleType = $(this).data("vehicle-type");
+
+                var actionName = "";
+                if (vehicleType === "Car") {
+                    actionName = "CarDetails";
+                } else if (vehicleType === "Motorcycle") {
+                    actionName = "MotorcycleDetails";
+                }
+
+                if (actionName) {
+                    window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+                } else {
+                    console.error("Unknown vehicle type:", vehicleType);
+                }
+            });
+
             const vehicleTypeRadios = document.querySelectorAll('input[name="VehicleType"]');
             vehicleTypeRadios.forEach(radio => {
                 radio.addEventListener('change', function () {
-                    // ეს ნაწილი შეგიძლიათ დატოვოთ, თუ მომავალში გსურთ ფილტრაციის გაკეთება AJAX-ით
-                    // ამჟამად, ის მხოლოდ კონსოლში აჩვენებს ინფორმაციას.
                     console.log('Selected Vehicle Type:', this.value);
                 });
             });
 
             const sortOptions = document.getElementById('sortOptions');
             sortOptions.addEventListener('change', function () {
-                // მიიღეთ არჩეული სორტირების მნიშვნელობა
                 const selectedSort = this.value;
-
-                // მიიღეთ მიმდინარე URL
                 const currentUrl = new URL(window.location.href);
-
-                // დააყენეთ ან განაახლეთ 'sortOrder' პარამეტრი URL-ში
                 currentUrl.searchParams.set('sortOrder', selectedSort);
-
-                // გადატვირთეთ გვერდი ახალი URL-ით
                 window.location.href = currentUrl.toString();
             });
 
-            // გვერდის ჩატვირთვისას, დააყენეთ სორტირების select-ის სწორი მნიშვნელობა URL-ის მიხედვით
             const urlParams = new URLSearchParams(window.location.search);
-            const currentSortOrder = urlParams.get('sortOrder') || 'date_desc'; // ნაგულისხმევი: Newest First
+            const currentSortOrder = urlParams.get('sortOrder') || 'date_desc';
             sortOptions.value = currentSortOrder;
         });
     </script>
@@ -206,15 +240,19 @@
 
         if (timeSpan.TotalMinutes < 60)
         {
-            return $"{timeSpan.Minutes} minutes ago";
+            return $"{timeSpan.Minutes} minute{(timeSpan.Minutes == 1 ? "" : "s")} ago";
         }
         else if (timeSpan.TotalHours < 24)
         {
-            return $"{timeSpan.Hours} hours ago";
+            return $"{timeSpan.Hours} hour{(timeSpan.Hours == 1 ? "" : "s")} ago";
+        }
+        else if (timeSpan.TotalDays < 7)
+        {
+            return $"{timeSpan.Days} day{(timeSpan.Days == 1 ? "" : "s")} ago";
         }
         else
         {
-            return $"{timeSpan.Days} days ago";
+            return addedTime.ToString("yyyy-MM-dd");
         }
     }
 }

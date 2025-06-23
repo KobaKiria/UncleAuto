@@ -38,11 +38,15 @@ namespace UncleAuto.Models
         public DriveWheels DriveWheels { get; set; } 
         public InteriorMaterial InteriorMaterial { get; set; } 
         public decimal EngineVolume { get; set; }
+        public int MotorcycleCC { get; set; }
         public Features.CarComfort CarComfortFeatures { get; set; }
         public Features.CarInterior CarInteriorFeatures { get; set; }
         public Features.CarMultimedia CarMultimediaFeatures { get; set; }
         public Features.CarSafety CarSafetyFeatures { get; set; }
         public Features.CarOtherFeature CarOtherFeatures { get; set; }
+        public Features.MotorcycleComfort MotorcycleComfortFeature { get; set; }
+        public Features.MotorcycleOtherFeature MotorcycleOtherFeatures { get; set; }
+        public Features.MotorcycleSafetyFeatures MotorcycleSafetyFeatures { get; set; }
     }
 
         public enum Color { Black, White, Grey, Silver, Red, Blue, Green, Yellow, Orange, Brown, Beige, Gold, Burgundy, DarkBlue, LightBlue, DarkGreen, LightGreen, Purple, Pink, Other }

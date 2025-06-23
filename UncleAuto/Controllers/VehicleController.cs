@@ -28,5 +28,15 @@ namespace UncleAuto.Controllers
             return View(car);
         }
 
+        public ActionResult MotorcycleDetails(int VehicleId)
+        {
+            var motorcycle = _vehicleRepository.GetMotorcycleById(VehicleId);
+            motorcycle.MotorcycleComfortFeature = _vehicleRepository.GetMotorcycleComfort(VehicleId);
+            motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(VehicleId);
+            motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(VehicleId);
+
+            return View(motorcycle);
+        }
+
     }
 }
