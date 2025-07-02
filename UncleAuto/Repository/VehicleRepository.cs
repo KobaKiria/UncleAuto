@@ -7,6 +7,7 @@ using System.Linq;
 using UncleAuto.Models;
 using Dapper;
 using UncleAuto.Models.Features;
+using System.Web.Mvc;
 
 namespace UncleAuto.Repository
 {
@@ -110,6 +111,163 @@ namespace UncleAuto.Repository
                 var m = new DynamicParameters();
                 m.Add("VehicleId", VehicleId);
                 return connection.Query<MotorcycleSafetyFeatures>("GetMotorcycleSafetyByMotorcycleId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+            }
+        }
+        public bool AddNewCar(Vehicle car)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                try
+                {
+                    var m = new DynamicParameters();
+                    m.Add("Title", car.Title);
+                    m.Add("Make", car.Make);
+                    m.Add("Model", car.Model);
+                    m.Add("Year", car.Year);
+                    m.Add("Price", car.Price);
+                    m.Add("Transmission", car.TransmissionType.ToString());
+                    m.Add("InteriorColor", car.InteriorColor.ToString());
+                    m.Add("DriveWheels", car.DriveWheels.ToString());
+                    m.Add("ExteriorColor", car.InteriorColor.ToString());
+                    m.Add("Category", car.Category.ToString());
+                    m.Add("VinCode", car.VinCode.ToString());
+                    m.Add("Description", car.Description.ToString());
+                    m.Add("Mileage", car.Mileage);
+                    m.Add("FuelType", car.FuelType.ToString());
+                    m.Add("Cylinders", car.Cylinders.ToString());
+                    m.Add("InteriorMaterial", car.InteriorMaterial.ToString());
+                    m.Add("EngineVolume", car.EngineVolume);
+                    m.Add("HasTurbo", car.Turbo);
+                    m.Add("MainPhoto", car.MainPhoto.ToString());
+                    m.Add("Location", car.Location.ToString());
+
+                    // car comfort features
+                    m.Add("ClimateControl", car.CarComfortFeatures?.ClimateControl ?? false);
+                    m.Add("HeatedSteeringWheel", car.CarComfortFeatures?.HeatedSteeringWheel ?? false);
+                    m.Add("HeatedSeats", car.CarComfortFeatures?.HeatedSeats ?? false);
+                    m.Add("VentilatedSeats", car.CarComfortFeatures?.VentilatedSeats ?? false);
+                    m.Add("ElectricWindows", car.CarComfortFeatures?.ElectricWindows ?? false);
+                    m.Add("ElectricMirrors", car.CarComfortFeatures?.ElectricMirrors ?? false);
+                    m.Add("PowerSteering", car.CarComfortFeatures?.PowerSteering ?? false);
+                    m.Add("CentralLocking", car.CarComfortFeatures?.CentralLocking ?? false);
+                    m.Add("StartSystem", car.CarComfortFeatures?.StartStopSystem ?? false); 
+
+                    // Car Interior Features
+                    m.Add("SunRoof", car.CarInteriorFeatures?.Sunroof ?? false); 
+                    m.Add("SeatHeating", car.CarInteriorFeatures?.SeatHeating ?? false);
+                    m.Add("SeatMemory", car.CarInteriorFeatures?.SeatMemory ?? false);
+
+                    // Car Safety Features
+                    m.Add("ABS", car.CarSafetyFeatures?.ABS ?? false);
+                    m.Add("StabilityControl", car.CarSafetyFeatures?.StabilityControlSystem ?? false); 
+                    m.Add("Airbags", car.CarSafetyFeatures?.Airbags ?? false);
+                    m.Add("CentralLockingSystem", car.CarSafetyFeatures?.CentralLockingSystem ?? false); 
+                    m.Add("ParkingSensors", car.CarSafetyFeatures?.ParkingSensors ?? false);
+
+                    // Car Multimedia Features
+                    m.Add("CD", car.CarMultimediaFeatures?.CDPlayer ?? false); 
+                    m.Add("AUX", car.CarMultimediaFeatures?.AUX ?? false);
+                    m.Add("Bluetooth", car.CarMultimediaFeatures?.Bluetooth ?? false);
+                    m.Add("OnBoardComputer", car.CarMultimediaFeatures?.OnBoardComputer ?? false);
+
+                    // Car Other Features
+                    m.Add("AlloyWheels", car.CarOtherFeatures?.AlloyWheels ?? false);
+                    m.Add("CruiseControl", car.CarOtherFeatures?.CruiseControl ?? false);
+                    m.Add("LightSensor", car.CarOtherFeatures?.LightSensor ?? false);
+
+
+                    var rowsAffected = connection.Execute("AddNewCar", m, commandType: CommandType.StoredProcedure);
+                    return rowsAffected > 0;
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+
+            }
+            
+        }
+        public List<CarMake> GetCarMakes()
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                return connection.Query<CarMake>("SELECT MakeId, MakeName FROM CarMake").ToList();
+            }
+        }
+
+        public List<CarModel> GetCarModels(string makeName)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var parameters = new DynamicParameters();
+                parameters.Add("@MakeName", makeName);
+
+                return connection.Query<CarModel>(
+                    "GetCarModels", parameters, commandType: CommandType.StoredProcedure).ToList();
+            }
+        }
+
+        public List<MotorcycleMake> GetMotorcycleMakes()
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                return connection.Query<MotorcycleMake>("SELECT MakeId, MakeName FROM MotorcycleMake").ToList();
+            }
+        }
+        public List<MotorcycleModel> GetMotorcycleModels(string makeName)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var parameters = new DynamicParameters();
+                parameters.Add("@MakeName", makeName);
+
+                return connection.Query<MotorcycleModel>(
+                    "GetMotorcycleModels", parameters, commandType: CommandType.StoredProcedure).ToList();
+            }
+        }
+
+        public bool AddNewmotorcycle(Vehicle motorcycle)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                try
+                {
+                    var m = new DynamicParameters();
+                    m.Add("Title", motorcycle.Title);
+                    m.Add("Make", motorcycle.Make);
+                    m.Add("Model", motorcycle.Model);
+                    m.Add("Year", motorcycle.Year);
+                    m.Add("Price", motorcycle.Price);
+                    m.Add("Transmission", motorcycle.TransmissionType.ToString());
+                    m.Add("ExteriorColor", motorcycle.ExteriorColor.ToString());
+                    m.Add("VinCode", motorcycle.VinCode.ToString());
+                    m.Add("Description", motorcycle.Description.ToString());
+                    m.Add("Mileage", motorcycle.Mileage);
+                    m.Add("Cylinders", motorcycle.Cylinders.ToString());
+                    m.Add("CC", motorcycle.MotorcycleCC);
+                    m.Add("MainPhoto", motorcycle.MainPhoto.ToString());
+                    m.Add("Location", motorcycle.Location.ToString());
+                    m.Add("FuelType", motorcycle.FuelType.ToString());
+
+                    // Motorcycle comfort features
+                    m.Add("Windshield", motorcycle.MotorcycleComfortFeature?.Windshield ?? false);
+                    m.Add("ElectricStarter", motorcycle.MotorcycleComfortFeature?.ElectricStarter ?? false);
+
+                    // Motorcycle Safety Features
+                    m.Add("ABS", motorcycle.MotorcycleSafetyFeatures?.ABS ?? false);
+
+                    // Motorcycle Other Features
+                    m.Add("LuggageRack", motorcycle.MotorcycleOtherFeatures?.LuggageRack ?? false);
+
+
+                    var rowsAffected = connection.Execute("AddNewMotorcycle", m, commandType: CommandType.StoredProcedure);
+                    return rowsAffected > 0;
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+
             }
         }
     }

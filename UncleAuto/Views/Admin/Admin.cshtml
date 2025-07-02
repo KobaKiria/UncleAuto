@@ -1,0 +1,593 @@
+﻿@{
+    ViewBag.Title = "Admin";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    body {
+        background-color: #f5f5f5;
+    }
+
+    .card {
+        border-radius: 0.75rem;
+        border: 1px solid #dee2e6;
+    }
+
+    .card-header {
+        background-color: #1A2A3A;
+        color: white;
+        border-bottom: 1px solid #1A2A3A;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+        font-weight: bold;
+        font-size: 1.25rem;
+        padding: 1rem 1.5rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+        background-color: #ffffff;
+    }
+
+    .container.my-4 {
+        max-width: 1200px;
+    }
+
+    .form-control.textarea-resizable {
+        resize: both; 
+        min-height: 150px; 
+        min-width: 100%; 
+    }
+</style>
+
+<div class="container my-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    Add Car
+                </div>
+                <div class="card-body">
+                    <form id="addCarForm" action="/Admin/AddCar" method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="carTitle" class="form-label">Title</label>
+                                <input type="text" class="form-control" id="carTitle" name="Title" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carMileage" class="form-label">Mileage</label>
+                                <input type="number" class="form-control" id="carMileage" name="Mileage" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carMake" class="form-label">Make</label>
+                                <select class="form-control" id="carMake" name="Make" required>
+                                    <option value="">Choose Make</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carFuelType" class="form-label">Fuel Type</label>
+                                <select class="form-select" id="carFuelType" name="FuelType" required>
+                                    @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
+                                    {
+                                        <option value="@fuelType.ToString()">@fuelType.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carModel" class="form-label">Model</label>
+                                <select class="form-control" id="carModel" name="Model" disabled required>
+                                    <option value="">Choose Model</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carCylinders" class="form-label">Cylinders</label>
+                                <input type="number" class="form-control" id="carCylinders" name="Cylinders">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carTransmission" class="form-label">Transmission</label>
+                                <select class="form-select" id="carTransmission" name="TransmissionType" required>
+                                    @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
+                                    {
+                                        <option value="@transmissionType.ToString()">@transmissionType.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carExteriorColor" class="form-label">Exterior Color</label>
+                                <select class="form-select" id="carExteriorColor" name="ExteriorColor">
+                                    @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
+                                    {
+                                        <option value="@color.ToString()">@color.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carInteriorColor" class="form-label">Interior Color</label>
+                                <select class="form-select" id="carInteriorColor" name="InteriorColor">
+                                    @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
+                                    {
+                                        <option value="@color.ToString()">@color.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carInteriorMaterial" class="form-label">Interior Material</label>
+                                <select class="form-select" id="carInteriorMaterial" name="InteriorMaterial">
+                                    @foreach (var material in Enum.GetValues(typeof(UncleAuto.Models.InteriorMaterial)))
+                                    {
+                                        <option value="@material.ToString()">@material.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carDriveWheels" class="form-label">Drive Wheels</label>
+                                <select class="form-select" id="carDriveWheels" name="DriveWheels">
+                                    @foreach (var drive in Enum.GetValues(typeof(UncleAuto.Models.DriveWheels)))
+                                    {
+                                        <option value="@drive.ToString()">@drive.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carEngineVolume" class="form-label">Engine Volume</label>
+                                <input type="number" step="0.1" class="form-control" id="carEngineVolume" name="EngineVolume">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carCategory" class="form-label">Category</label>
+                                <select class="form-select" id="carCategory" name="Category">
+                                    @foreach (var category in Enum.GetValues(typeof(UncleAuto.Models.Category)))
+                                    {
+                                        <option value="@category.ToString()">@category.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3 form-check d-flex align-items-center">
+                                <input type="checkbox" class="form-check-input me-2" id="carHasTurbo" value="true" name="Turbo">
+                                <label class="form-check-label" for="carHasTurbo">Has Turbo</label>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carVinCode" class="form-label">VIN Code</label>
+                                <input type="text" class="form-control" id="carVinCode" name="VinCode">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carYear" class="form-label">Year</label>
+                                <input type="text" class="form-control" id="carYear" name="Year">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carPrice" class="form-label">Price</label>
+                                <input type="text" class="form-control" id="carPrice" name="Price">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carLocation" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="carLocation" name="Location">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="carDescription" class="form-label">Description</label>
+                                <textarea class="form-control textarea-resizable" id="carDescription" name="Description"></textarea>
+                            </div>
+                            <div class="col-12 mt-4">
+
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <h6>Comfort</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.ClimateControl" value="true" id="carComfortClimateControl">
+                                                <label class="form-check-label" for="carComfortClimateControl">Climate Control</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.HeatedSteeringWheel" value="true" id="carComfortHeatedSteeringWheel">
+                                                <label class="form-check-label" for="carComfortHeatedSteeringWheel">Heated Steering Wheel</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.HeatedSeats" value="true" id="carComfortHeatedSeats">
+                                                <label class="form-check-label" for="carComfortHeatedSeats">Heated Seats</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.VentilatedSeats" value="true" id="carComfortVentilatedSeats">
+                                                <label class="form-check-label" for="carComfortVentilatedSeats">Ventilated Seats</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.ElectricWindows" value="true" id="carComfortElectricWindows">
+                                                <label class="form-check-label" for="carComfortElectricWindows">Electric Windows</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.ElectricMirrors" value="true" id="carComfortElectricMirrors">
+                                                <label class="form-check-label" for="carComfortElectricMirrors">Electric Mirrors</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.PowerSteering" value="true" id="carComfortPowerSteering">
+                                                <label class="form-check-label" for="carComfortPowerSteering">Power Steering</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.CentralLocking" value="true" id="carComfortCentralLocking">
+                                                <label class="form-check-label" for="carComfortCentralLocking">Central Locking</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarComfortFeatures.StartStopSystem" value="true" id="carComfortStartStopSystem">
+                                                <label class="form-check-label" for="carComfortStartStopSystem">Start/Stop System</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <h6>Interior</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarInteriorFeatures.Sunroof" value="true" id="carInteriorSunroof">
+                                                <label class="form-check-label" for="carInteriorSunroof">Sunroof</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarInteriorFeatures.SeatHeating" value="true" id="carInteriorSeatHeating">
+                                                <label class="form-check-label" for="carInteriorSeatHeating">Seat Heating</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarInteriorFeatures.SeatMemory" value="true" id="carInteriorSeatMemory">
+                                                <label class="form-check-label" for="carInteriorSeatMemory">Seat Memory</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <h6>Safety</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.ABS" value="true" id="carSafetyABS">
+                                                <label class="form-check-label" for="carSafetyABS">ABS</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.StabilityControlSystem" value="true" id="carSafetyStabilityControlSystem">
+                                                <label class="form-check-label" for="carSafetyStabilityControlSystem">Stability Control System</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.Airbags" value="true" id="carSafetyAirbags">
+                                                <label class="form-check-label" for="carSafetyAirbags">Airbags</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.CentralLockingSystem" value="true" id="carSafetyCentralLockingSystem">
+                                                <label class="form-check-label" for="carSafetyCentralLockingSystem">Central Locking System</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.ParkingSensors" value="true" id="carSafetyParkingSensors">
+                                                <label class="form-check-label" for="carSafetyParkingSensors">Parking Sensors</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <h6>Multimedia</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.CDPlayer" value="true" id="carMultimediaCDPlayer">
+                                                <label class="form-check-label" for="carMultimediaCDPlayer">CD Player</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.AUX" value="true" id="carMultimediaAUX">
+                                                <label class="form-check-label" for="carMultimediaAUX">AUX</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.Bluetooth" value="true" id="carMultimediaBluetooth">
+                                                <label class="form-check-label" for="carMultimediaBluetooth">Bluetooth</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.OnBoardComputer" value="true" id="carMultimediaOnBoardComputer">
+                                                <label class="form-check-label" for="carMultimediaOnBoardComputer">On-Board Computer</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <h6>Other</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarOtherFeatures.AlloyWheels" value="true" id="carOtherAlloyWheels">
+                                                <label class="form-check-label" for="carOtherAlloyWheels">Alloy Wheels</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarOtherFeatures.CruiseControl" value="true" id="carOtherCruiseControl">
+                                                <label class="form-check-label" for="carOtherCruiseControl">Cruise Control</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="CarOtherFeatures.LightSensor" value="true" id="carOtherLightSensor">
+                                                <label class="form-check-label" for="carOtherLightSensor">Light Sensor</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="carMainPhoto" class="form-label">Main Photo</label>
+                                    <input type="file" class="form-control" id="carMainPhoto" name="MainPhotoFile" accept="image/*" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Add Car</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    Add Motorcycle
+                </div>
+                <div class="card-body">
+
+                    <form id="addMotorcycleForm" action="/Admin/AddNewmotorcycle" method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleTitle" class="form-label">Title</label>
+                                <input type="text" class="form-control" id="motorcycleTitle" name="Title" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleMileage" class="form-label">Mileage</label>
+                                <input type="number" class="form-control" id="motorcycleMileage" name="Mileage" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleMake" class="form-label">Make</label>
+                                <select class="form-control" id="motorcycleMake" name="Make" required>
+                                    <option value="">აირჩიე მწარმოებელი</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleFuelType" class="form-label">Fuel Type</label>
+                                <select class="form-select" id="motorcycleFuelType" name="FuelType" required>
+                                    @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
+                                    {
+                                        <option value="@fuelType.ToString()">@fuelType.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleModel" class="form-label">Model</label>
+                                <select class="form-control" id="motorcycleModel" name="Model" disabled required>
+                                    <option value="">აირჩიე მოდელი</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleCylinders" class="form-label">Cylinders</label>
+                                <input type="number" class="form-control" id="motorcycleCylinders" name="Cylinders">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleTransmission" class="form-label">Transmission</label>
+                                <select class="form-select" id="motorcycleTransmission" name="TransmissionType" required>
+                                    @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
+                                    {
+                                        <option value="@transmissionType.ToString()">@transmissionType.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleColor" class="form-label">Color</label>
+                                <select class="form-select" id="motorcycleColor" name="ExteriorColor">
+                                    @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
+                                    {
+                                        <option value="@color.ToString()">@color.ToString()</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleCC" class="form-label">CC</label>
+                                <input type="number" class="form-control" id="motorcycleCC" name="MotorcycleCC">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleVinCode" class="form-label">VIN Code</label>
+                                <input type="text" class="form-control" id="motorcycleVinCode" name="VinCode">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcyclePrice" class="form-label">Price</label>
+                                <input type="text" class="form-control" id="motorcyclePrice" name="Price">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleLocation" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="motorcycleLocation" name="Location">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="motorcycleYear" class="form-label">Year</label>
+                                <input type="text" class="form-control" id="motorcycleYear" name="Year">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="motorcycleDescription" class="form-label">Description</label>
+                                <textarea class="form-control textarea-resizable" id="motorcycleDescription" name="Description"></textarea>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <h6>Comfort</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="MotorcycleComfortFeatures.Windshield" value="true" id="motorcycleComfortWindshield">
+                                                <input type="hidden" name="MotorcycleComfortFeatures.Windshield" value="false" />
+                                                <label class="form-check-label" for="motorcycleComfortWindshield">Windshield</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="MotorcycleComfortFeatures.ElectricStarter" value="true" id="motorcycleComfortElectricStarter">
+                                                <input type="hidden" name="MotorcycleComfortFeatures.ElectricStarter" value="false" />
+                                                <label class="form-check-label" for="motorcycleComfortElectricStarter">Electric Starter</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <h6>Safety</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="MotorcycleSafetyFeatures.ABS" value="true" id="motorcycleSafetyABS">
+                                                <input type="hidden" name="MotorcycleSafetyFeatures.ABS" value="false" />
+                                                <label class="form-check-label" for="motorcycleSafetyABS">ABS</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <h6>Other</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="MotorcycleOtherFeatures.LuggageRack" value="true" id="motorcycleOtherLuggageRack">
+                                                <input type="hidden" name="MotorcycleOtherFeatures.LuggageRack" value="false" />
+                                                <label class="form-check-label" for="motorcycleOtherLuggageRack">Luggage Rack</label>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="motorcycleMainPhoto" class="form-label">Main Photo</label>
+                                <input type="file" class="form-control" id="motorcycleMainPhoto" name="MainPhotoFile" accept="image/*" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add Motorcycle</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="carSuccessModal" tabindex="-1" aria-labelledby="carSuccessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="carSuccessModalLabel">Success</h5>
+            </div>
+            <div class="modal-body">
+                Car is added successfully.
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="carSuccessOkBtn" class="btn btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#addCarForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: '/Admin/AddNewCar',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        $('#carSuccessModal').modal('show');
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('Server error. Please try again later.');
+                }
+            });
+        });
+
+
+
+        $('#carSuccessOkBtn').click(function () {
+            $('#carSuccessModal').modal('hide');
+            // $("#addCarForm")[0].reset();
+            location.reload();
+
+
+        });
+    });
+
+    $(document).ready(function () {
+        $.getJSON('@Url.Action("GetCarMakes", "Admin")', function (data) {
+            $.each(data, function (i, item) {
+                $('#carMake').append($('<option>', {
+                    value: item.MakeName,
+                    text: item.MakeName                    
+                }));
+            });
+        });
+
+        $('#carMake').change(function () {
+            var MakeName = $(this).val();
+            $('#carModel').empty().append($('<option>', {
+                value: '',
+                text: 'აირჩიე მოდელი'
+            })).prop('disabled', true);
+
+            if (MakeName) {
+                $.getJSON('@Url.Action("GetCarModels", "Admin")', { MakeName: MakeName }, function (data) {
+                    $.each(data, function (i, item) {
+                        $('#carModel').append($('<option>', {
+                            value: item.ModelName,
+                            text: item.ModelName
+                        }));
+                    });
+                    $('#carModel').prop('disabled', false);
+                });
+            }
+        });
+    });
+
+     $(document).ready(function () {
+        $.getJSON('@Url.Action("GetMotorcycleMakes", "Admin")', function (data) {
+            $.each(data, function (i, item) {
+                $('#motorcycleMake').append($('<option>', {
+                    value: item.MakeName,
+                    text: item.MakeName
+                }));
+            });
+        });
+
+        $('#motorcycleMake').change(function () {
+            var MakeName = $(this).val();
+            $('#motorcycleModel').empty().append($('<option>', {
+                value: '',
+                text: 'აირჩიე მოდელი'
+            })).prop('disabled', true);
+
+            if (MakeName) {
+                $.getJSON('@Url.Action("GetMotorcycleModels", "Admin")', { MakeName: MakeName }, function (data) {
+                    $.each(data, function (i, item) {
+                        $('#motorcycleModel').append($('<option>', {
+                            value: item.ModelName,
+                            text: item.ModelName
+                        }));
+                    });
+                    $('#motorcycleModel').prop('disabled', false);
+                });
+            }
+        });
+     });
+
+    $(document).ready(function () {
+        $('#addMotorcycleForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: '/Admin/AddNewmotorcycle',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        $('#carSuccessModal').modal('show');
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('Server error. Please try again later.');
+                }
+            });
+        });
+
+
+
+        $('#carSuccessOkBtn').click(function () {
+            $('#carSuccessModal').modal('hide');
+            // $("#addMotorcycleForm")[0].reset();
+            location.reload();
+
+
+        });
+    });
+</script>

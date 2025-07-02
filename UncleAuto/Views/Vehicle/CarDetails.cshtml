@@ -50,7 +50,7 @@ else
 
                 <div class="card shadow-sm flex-grow-1 d-flex flex-column">
                     <div class="card-header bg-primary text-white">
-                        <h4 class="mb-0">Key Information</h4>
+                        <h4 class="mb-0">Key Information Of @Model.Make @Model.Model</h4>
                     </div>
                     <div class="card-body">
                         <div class="row">
@@ -59,7 +59,7 @@ else
                                     <i class="bi bi-speedometer2 me-2 fs-5"></i>
                                     <div>
                                         <div class="text-muted small">Mileage</div>
-                                        <strong>@Model.Mileage.ToString("N0") km</strong>
+                                        <strong>@Model.Mileage.ToString("N0") ml</strong>
                                     </div>
                                 </div>
                             </div>
@@ -184,7 +184,7 @@ else
                     <h4 class="mb-0">Description Overview</h4>
                 </div>
                 <div class="card-body">
-                    <p>@Model.Description</p>
+                    <p>@Html.Raw(FormatDescription(Model.Description))</p>
                 </div>
             </div>
         </div>
@@ -443,4 +443,14 @@ else
             return addedTime.ToString("yyyy-MM-dd");
         }
     }
+
+    public string FormatDescription(string description)
+    {
+        if (string.IsNullOrEmpty(description))
+        {
+            return string.Empty;
+        }
+        return description.Replace("\n", "<br />");
+    }
+
 }
