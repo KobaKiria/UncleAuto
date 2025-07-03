@@ -1,0 +1,67 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .admin-sidebar {
+        background-color: #F0F5F9;
+        padding: 20px;
+        border-radius: 0.75rem;
+        min-height: 100vh;
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+    }
+
+        .admin-sidebar h5 {
+            color: #1A2A3A;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .admin-sidebar .nav-link {
+            color: #1A2A3A;
+            font-weight: 500;
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+        }
+
+            .admin-sidebar .nav-link:hover {
+                background-color: #CCD4DD;
+                color: #1A2A3A;
+            }
+
+            .admin-sidebar .nav-link.active {
+                background-color: #1A2A3A;
+                color: white;
+            }
+
+    .admin-content-area {
+        padding-left: 15px;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="admin-sidebar">
+                <h5>Admin Panel</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Admin" ? "active" : "")" href="@Url.Action("Admin", "Admin")">Add Car / Motorcycle</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "AddModels" ? "active" : "")" href="@Url.Action("AddModels", "Admin")">Add Models / Makes</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-9 admin-content-area">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @RenderSection("scripts", required: false)
+}

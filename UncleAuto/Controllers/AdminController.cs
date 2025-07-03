@@ -8,22 +8,57 @@ using UncleAuto.Models;
 using UncleAuto.Models.Features;
 using System.IO;
 using System.Configuration;
+using UncleAuto.Helpers;
+using UncleAuto.Fileter;
 
 namespace UncleAuto.Controllers
 {
     public class AdminController : Controller
     {
         private readonly VehicleRepository _vehicleRepository;
+        private readonly AdminRepository _adminRepository;
 
         public AdminController()
         {
             _vehicleRepository = new VehicleRepository();
+            _adminRepository = new AdminRepository();
         }
+
+        [AdminAuthorize]
         public ActionResult Admin()
         {
             return View();
         }
 
+        public ActionResult Login()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public ActionResult Login(string username, string password)
+        {
+            var admin = _adminRepository.GetAdminByUsername(username);
+            if (admin != null)
+            {
+                var inputPasswordHash = PasswordHelper.HashPassword(password);
+                if (admin.PasswordHash == inputPasswordHash)
+                {
+                    Session["AdminId"] = admin.Id;
+                    return RedirectToAction("Admin", "Admin"); 
+                }
+            }
+
+            ViewBag.Error = "Invalid username or password";
+            return View();
+        }
+
+        public ActionResult Logout()
+        {
+            Session.Clear();
+            return RedirectToAction("Login");
+        }
+        [AdminAuthorize]
         [HttpPost]
         public JsonResult AddNewCar(Vehicle car, HttpPostedFileBase MainPhotoFile)
         {
@@ -92,6 +127,7 @@ namespace UncleAuto.Controllers
             return Json(models, JsonRequestBehavior.AllowGet);
         }
 
+        [AdminAuthorize]
         public ActionResult AddNewMotorcycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile)
         {
             try

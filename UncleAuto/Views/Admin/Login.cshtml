@@ -1,0 +1,125 @@
+﻿@{
+    ViewBag.Title = "Admin Login";
+}
+
+<style>
+    body {
+        background-color: #f5f5f5;
+        font-family: Arial, sans-serif;
+    }
+
+    .login-container {
+        max-width: 400px;
+        margin: 80px auto;
+        background-color: #2e3e50;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        color: #ddd;
+    }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+        color: #ccc;
+    }
+
+    .input-with-icon {
+        position: relative;
+        display: flex; /* Use flexbox to align input and icon */
+        align-items: center; /* Vertically center items */
+    }
+
+        .input-with-icon input {
+            width: 100%;
+            padding: 10px; /* Adjusted padding as icon is now inside */
+            padding-right: 40px; /* Space for the icon */
+            border: 1px solid #555;
+            border-radius: 5px;
+            background-color: #3e4e60;
+            color: #fff;
+            box-sizing: border-box;
+            max-width: 100%; /* Ensure input does not exceed container width */
+        }
+
+    .toggle-password {
+        position: absolute;
+        right: 10px; /* Position inside the input field */
+        cursor: pointer;
+        color: #bbb;
+        font-size: 18px;
+        z-index: 2; /* Ensure icon is above the input */
+    }
+
+    button[type="submit"] {
+        width: 100%;
+        padding: 10px;
+        background-color: #4A90E2;
+        border: none;
+        border-radius: 5px;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+        button[type="submit"]:hover {
+            background-color: #357ABD;
+        }
+
+    .error-message {
+        color: #ff6666;
+        text-align: center;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="login-container">
+    <h2>Admin Login</h2>
+    @using (Html.BeginForm())
+    {
+        <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-with-icon">
+                <input type="text" name="username" id="username" required />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-with-icon">
+                <input type="password" name="password" id="password" required />
+                <span toggle="#password" class="toggle-password">&#128065;</span>
+            </div>
+        </div>
+
+        <button type="submit">Login</button>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="error-message">@ViewBag.Error</div>
+    }
+</div>
+
+<script>
+    document.querySelector('.toggle-password').addEventListener('click', function () {
+        var passwordInput = document.querySelector(this.getAttribute('toggle'));
+        var type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        // Optionally change the icon based on type
+        this.innerHTML = (type === 'password' ? '&#128065;' : '&#128064;'); // Eye with slash for text
+    });
+</script>

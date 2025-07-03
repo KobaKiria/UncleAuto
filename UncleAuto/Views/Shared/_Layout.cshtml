@@ -30,8 +30,20 @@
                     <li>@Html.ActionLink("Sold Cars", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
                     <li>@Html.ActionLink("About Us", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
                     <li>@Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Add Vehicle", "Admin", "Admin", new { area = "" }, new { @class = "nav-link" })</li>
+                    @if (Session["AdminId"] != null)
+                    {
+                        <li>@Html.ActionLink("Add Vehicle", "Admin", "Admin", new { area = "" }, new { @class = "nav-link" })</li>
+                    }
                 </ul>
+
+                @if (Session["AdminId"] != null)
+                {
+                    <ul class="navbar-nav">
+                        <li>
+                            @Html.ActionLink("Logout", "Logout", "Admin", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                    </ul>
+                }
             </div>
         </div>
     </nav>
