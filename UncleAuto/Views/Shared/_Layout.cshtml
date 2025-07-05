@@ -1,5 +1,9 @@
-﻿<!DOCTYPE html>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -7,6 +11,7 @@
     <title>@ViewBag.Title - My ASP.NET Application</title>
     @Styles.Render("~/Content/css")
     <link href="~/Content/Site.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
@@ -26,20 +31,60 @@
             </button>
             <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Vehicles for Sale", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Sold Cars", "GetSoldVehicles", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("About Us", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li class="nav-item">
+                        @Html.ActionLink(
+                            "Vehicles for Sale",
+                            "Index",
+                            "Home",
+                            new { area = "" },
+                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "Index" ? " active" : "") }
+                        )
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink(
+                            "Sold Cars",
+                            "GetSoldVehicles",
+                            "Home",
+                            new { area = "" },
+                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "GetSoldVehicles" ? " active" : "") }
+                        )
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink(
+                            "About Us",
+                            "About",
+                            "Home",
+                            new { area = "" },
+                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "About" ? " active" : "") }
+                        )
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink(
+                            "Contact",
+                            "Contact",
+                            "Home",
+                            new { area = "" },
+                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "Contact" ? " active" : "") }
+                        )
+                    </li>
                     @if (Session["AdminId"] != null)
                     {
-                        <li>@Html.ActionLink("Add Vehicle", "Admin", "Admin", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li class="nav-item">
+                            @Html.ActionLink(
+                                "Add Vehicle",
+                                "Admin",
+                                "Admin",
+                                new { area = "" },
+                                new { @class = "nav-link" + (currentController == "Admin" && currentAction == "Admin" ? " active" : "") }
+                            )
+                        </li>
                     }
                 </ul>
 
                 @if (Session["AdminId"] != null)
                 {
                     <ul class="navbar-nav">
-                        <li>
+                        <li class="nav-item">
                             @Html.ActionLink("Logout", "Logout", "Admin", new { area = "" }, new { @class = "nav-link" })
                         </li>
                     </ul>
@@ -47,11 +92,12 @@
             </div>
         </div>
     </nav>
+
     <div class="container body-content">
         @RenderBody()
         <hr />
         <footer>
-            <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
+            <p>&copy; @DateTime.Now.Year - Developed By Koba Kiria</p>
         </footer>
     </div>
 
