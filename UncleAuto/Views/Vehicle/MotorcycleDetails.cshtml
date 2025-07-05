@@ -156,25 +156,25 @@ else
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            @if (Model.MotorcycleComfortFeature != null)
+                            @if (Model.MotorcycleComfortFeatures != null)
                             {
                                 <div class="col-md-2 mb-4">
                                     <h5 class="mt-0 mb-3 text-muted">Comfort</h5>
                                     <div class="row">
-                                        @if (Model.MotorcycleComfortFeature.Windshield)
+                                        @if (Model.MotorcycleComfortFeatures.Windshield)
                                         {
                                             <div class="col-12 mb-2 d-flex align-items-center">
                                                 <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Climate Control</span>
                                             </div>
                                         }
-                                        @if (Model.MotorcycleComfortFeature.ElectricStarter)
+                                        @if (Model.MotorcycleComfortFeatures.ElectricStarter)
                                         {
                                             <div class="col-12 mb-2 d-flex align-items-center">
                                                 <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Heated Steering Wheel</span>
                                             </div>
                                         }
 
-                                        @if (!Model.MotorcycleComfortFeature.Windshield && !Model.MotorcycleComfortFeature.ElectricStarter)
+                                        @if (!Model.MotorcycleComfortFeatures.Windshield && !Model.MotorcycleComfortFeatures.ElectricStarter)
                                         {
                                             <div class="col-12 text-muted">No specific comfort features listed.</div>
                                         }

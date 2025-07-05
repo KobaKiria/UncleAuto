@@ -44,7 +44,7 @@ namespace UncleAuto.Models
         public Features.CarMultimedia CarMultimediaFeatures { get; set; }
         public Features.CarSafety CarSafetyFeatures { get; set; }
         public Features.CarOtherFeature CarOtherFeatures { get; set; }
-        public Features.MotorcycleComfort  MotorcycleComfortFeature { get; set; }
+        public Features.MotorcycleComfort  MotorcycleComfortFeatures { get; set; }
         public Features.MotorcycleSafetyFeatures MotorcycleSafetyFeatures { get; set; }
         public Features.MotorcycleOtherFeature MotorcycleOtherFeatures { get; set; }
     }

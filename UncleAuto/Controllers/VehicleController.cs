@@ -17,14 +17,14 @@ namespace UncleAuto.Controllers
         {
             _vehicleRepository = new VehicleRepository();
         }
-        public ActionResult CarDetails(int VehicleId)
+        public ActionResult CarDetails(int vehicleId)
         {
-            var car = _vehicleRepository.GetCarById(VehicleId);
-            car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(VehicleId);
-            car.CarInteriorFeatures = _vehicleRepository.GetCarInteriorByCarId(VehicleId);
-            car.CarMultimediaFeatures = _vehicleRepository.GetCarMultimediaByCarId(VehicleId);
-            car.CarSafetyFeatures = _vehicleRepository.GetCarSafetyByCarId(VehicleId);
-            car.CarOtherFeatures = _vehicleRepository.GetCarOtherFeaturesByCarId(VehicleId);
+            var car = _vehicleRepository.GetCarById(vehicleId);
+            car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(vehicleId);
+            car.CarInteriorFeatures = _vehicleRepository.GetCarInteriorByCarId(vehicleId);
+            car.CarMultimediaFeatures = _vehicleRepository.GetCarMultimediaByCarId(vehicleId);
+            car.CarSafetyFeatures = _vehicleRepository.GetCarSafetyByCarId(vehicleId);
+            car.CarOtherFeatures = _vehicleRepository.GetCarOtherFeaturesByCarId(vehicleId);
 
             return View(car);
         }
@@ -32,14 +32,12 @@ namespace UncleAuto.Controllers
         public ActionResult MotorcycleDetails(int vehicleId)
         {
             var motorcycle = _vehicleRepository.GetMotorcycleById(vehicleId);
-            motorcycle.MotorcycleComfortFeature = _vehicleRepository.GetMotorcycleComfort(vehicleId);
+            motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(vehicleId);
             motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(vehicleId);
             motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(vehicleId);
 
             return View(motorcycle);
         }
-
-
 
     }
 }

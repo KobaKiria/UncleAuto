@@ -247,7 +247,7 @@ namespace UncleAuto.Repository
             {
                 throw;
             }
-            
+
         }
 
         public bool AddNewmotorcycle(Vehicle motorcycle)
@@ -274,8 +274,8 @@ namespace UncleAuto.Repository
                     m.Add("FuelType", motorcycle.FuelType.ToString());
 
                     // Motorcycle comfort features
-                    m.Add("Windshield", motorcycle.MotorcycleComfortFeature?.Windshield ?? false);
-                    m.Add("ElectricStarter", motorcycle.MotorcycleComfortFeature?.ElectricStarter ?? false);
+                    m.Add("Windshield", motorcycle.MotorcycleComfortFeatures?.Windshield ?? false);
+                    m.Add("ElectricStarter", motorcycle.MotorcycleComfortFeatures?.ElectricStarter ?? false);
 
                     // Motorcycle Safety Features
                     m.Add("ABS", motorcycle.MotorcycleSafetyFeatures?.ABS ?? false);
@@ -359,7 +359,7 @@ namespace UncleAuto.Repository
                     m.Add("@Category", car.Category.ToString());
                     m.Add("@Turbo", car.Turbo);
                     m.Add("@VinCode", car.VinCode ?? (object)DBNull.Value);
-                    m.Add("@Year", car  .Year);
+                    m.Add("@Year", car.Year);
                     m.Add("@Price", car.Price);
                     m.Add("@Location", car.Location);
                     m.Add("@Description", car.Description ?? (object)DBNull.Value);
@@ -395,12 +395,56 @@ namespace UncleAuto.Repository
                     m.Add("@Other_CruiseControl", car.CarOtherFeatures?.CruiseControl ?? false);
                     m.Add("@Other_LightSensor", car.CarOtherFeatures?.LightSensor ?? false);
 
+                    var rowsAffected = connection.Execute("UpdateCar", m, commandType: CommandType.StoredProcedure);
+                    return rowsAffected > 0;
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        public bool UpdateMotorcycle(Vehicle motorcycle)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+                    var m = new DynamicParameters();
+                    m.Add("Title", motorcycle.Title);
+                    m.Add("Make", motorcycle.Make);
+                    m.Add("Model", motorcycle.Model);
+                    m.Add("Year", motorcycle.Year);
+                    m.Add("Price", motorcycle.Price);
+                    m.Add("Transmission", motorcycle.TransmissionType.ToString());
+                    m.Add("ExteriorColor", motorcycle.ExteriorColor.ToString());
+                    m.Add("VinCode", motorcycle.VinCode.ToString());
+                    m.Add("Description", motorcycle.Description.ToString());
+                    m.Add("Mileage", motorcycle.Mileage);
+                    m.Add("Cylinders", motorcycle.Cylinders.ToString());
+                    m.Add("CC", motorcycle.MotorcycleCC);
+                    m.Add("MainPhoto", motorcycle.MainPhoto.ToString());
+                    m.Add("Location", motorcycle.Location.ToString());
+                    m.Add("FuelType", motorcycle.FuelType.ToString());
+
+                    // Motorcycle comfort features
+                    m.Add("Windshield", motorcycle.MotorcycleComfortFeatures?.Windshield ?? false);
+                    m.Add("ElectricStarter", motorcycle.MotorcycleComfortFeatures?.ElectricStarter ?? false);
+
+                    // Motorcycle Safety Features
+                    m.Add("ABS", motorcycle.MotorcycleSafetyFeatures?.ABS ?? false);
+
+                    // Motorcycle Other Features
+                    m.Add("LuggageRack", motorcycle.MotorcycleOtherFeatures?.LuggageRack ?? false);
+
                     var rowsAffected = connection.Execute("UpdateVehicle", m, commandType: CommandType.StoredProcedure);
                     return rowsAffected > 0;
                 }
             }
             catch (Exception)
             {
+
                 return false;
             }
         }

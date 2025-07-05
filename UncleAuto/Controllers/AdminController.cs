@@ -241,6 +241,44 @@ namespace UncleAuto.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-    
+
+        public ActionResult EditMotorycleDetails(int VehicleId)
+        {
+            var motorcycle = _vehicleRepository.GetMotorcycleById(VehicleId);
+            motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(VehicleId);
+            motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(VehicleId);
+            motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(VehicleId);
+
+            return View(motorcycle);
+        }
+        
+        public ActionResult UpdateMotocrycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile)
+        {
+            try
+            {
+                if (MainPhotoFile != null && MainPhotoFile.ContentLength > 0)
+                {
+                    string fileName = Path.GetFileName(MainPhotoFile.FileName);
+                    string uploadPath = Server.MapPath("~/UcleAutoPhotos/");
+
+                    if (!Directory.Exists(uploadPath))
+                    {
+                        Directory.CreateDirectory(uploadPath);
+                    }
+
+                    string filePath = Path.Combine(uploadPath, fileName);
+
+                    MainPhotoFile.SaveAs(filePath);
+                    motorcycle.MainPhoto = fileName;
+                }
+                _vehicleRepository.UpdateMotorcycle(motorcycle);
+                return Json(new { success = true, message = "Vehicle Updated Successfully." });
+
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
     }
 }

@@ -393,35 +393,27 @@
                                             <h6>Comfort</h6>
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleComfortFeatures.Windshield" value="true" id="motorcycleComfortWindshield">
-                                                <input type="hidden" name="MotorcycleComfortFeatures.Windshield" value="false" />
                                                 <label class="form-check-label" for="motorcycleComfortWindshield">Windshield</label>
                                             </div>
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleComfortFeatures.ElectricStarter" value="true" id="motorcycleComfortElectricStarter">
-                                                <input type="hidden" name="MotorcycleComfortFeatures.ElectricStarter" value="false" />
                                                 <label class="form-check-label" for="motorcycleComfortElectricStarter">Electric Starter</label>
                                             </div>
                                         </div>
-
                                         <div class="col-md-4">
                                             <h6>Safety</h6>
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleSafetyFeatures.ABS" value="true" id="motorcycleSafetyABS">
-                                                <input type="hidden" name="MotorcycleSafetyFeatures.ABS" value="false" />
                                                 <label class="form-check-label" for="motorcycleSafetyABS">ABS</label>
                                             </div>
                                         </div>
-
                                         <div class="col-md-4">
                                             <h6>Other</h6>
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleOtherFeatures.LuggageRack" value="true" id="motorcycleOtherLuggageRack">
-                                                <input type="hidden" name="MotorcycleOtherFeatures.LuggageRack" value="false" />
                                                 <label class="form-check-label" for="motorcycleOtherLuggageRack">Luggage Rack</label>
                                             </div>
                                         </div>
-
-
                                     </div>
                                 </div>
                             </div>
@@ -446,10 +438,26 @@
                 <h5 class="modal-title" id="carSuccessModalLabel">Success</h5>
             </div>
             <div class="modal-body">
-                Car is added successfully.
+                Car/Motorcycle is added successfully.
             </div>
             <div class="modal-footer">
                 <button type="button" id="carSuccessOkBtn" class="btn btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="motorcycleSuccessModal" tabindex="-1" aria-labelledby="carSuccessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="carSuccessModalLabel">Success</h5>
+            </div>
+            <div class="modal-body">
+                Motorcycle is added successfully.
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="motorcycleSuccessOkBtn" class="btn btn-primary">OK</button>
             </div>
         </div>
     </div>
@@ -508,7 +516,7 @@
             var MakeName = $(this).val();
             $('#carModel').empty().append($('<option>', {
                 value: '',
-                text: 'აირჩიე მოდელი'
+                text: 'Choose Model'
             })).prop('disabled', true);
 
             if (MakeName) {
@@ -539,7 +547,7 @@
             var MakeName = $(this).val();
             $('#motorcycleModel').empty().append($('<option>', {
                 value: '',
-                text: 'აირჩიე მოდელი'
+                text: 'Choose Model'
             })).prop('disabled', true);
 
             if (MakeName) {
@@ -570,7 +578,7 @@
                 contentType: false,
                 success: function (response) {
                     if (response.success) {
-                        $('#carSuccessModal').modal('show');
+                        $('#motorcycleSuccessModal').modal('show');
                     } else {
                         alert(response.message);
                     }
@@ -583,8 +591,8 @@
 
 
 
-        $('#carSuccessOkBtn').click(function () {
-            $('#carSuccessModal').modal('hide');
+        $('#motorcycleSuccessOkBtn').click(function () {
+            $('#motorcycleSuccessModal').modal('hide');
             // $("#addMotorcycleForm")[0].reset();
             location.reload();
 
