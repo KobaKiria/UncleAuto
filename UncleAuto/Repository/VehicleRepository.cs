@@ -336,6 +336,25 @@ namespace UncleAuto.Repository
                 return false;
             }
         }
+
+        public void MakeVehicleUnSold(int vehicleId) 
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+
+                    var m = new DynamicParameters();
+                    m.Add("VehicleId", vehicleId);
+
+                    connection.Execute("MakeVehicleUnSold", m, commandType: CommandType.StoredProcedure);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         public bool UpdateCar(Vehicle car)
         {
             try
@@ -412,6 +431,7 @@ namespace UncleAuto.Repository
                 using (IDbConnection connection = new SqlConnection(_connectionString))
                 {
                     var m = new DynamicParameters();
+                    m.Add("Id", motorcycle.Id);
                     m.Add("Title", motorcycle.Title);
                     m.Add("Make", motorcycle.Make);
                     m.Add("Model", motorcycle.Model);
@@ -438,13 +458,12 @@ namespace UncleAuto.Repository
                     // Motorcycle Other Features
                     m.Add("LuggageRack", motorcycle.MotorcycleOtherFeatures?.LuggageRack ?? false);
 
-                    var rowsAffected = connection.Execute("UpdateVehicle", m, commandType: CommandType.StoredProcedure);
+                    var rowsAffected = connection.Execute("UpdateMotorcycle", m, commandType: CommandType.StoredProcedure);
                     return rowsAffected > 0;
                 }
             }
             catch (Exception)
             {
-
                 return false;
             }
         }

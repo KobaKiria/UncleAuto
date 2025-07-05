@@ -200,6 +200,19 @@ namespace UncleAuto.Controllers
             }
         }
 
+        [AdminAuthorize]
+        public JsonResult MakeVehicleUnsold(int vehicleId)
+        {
+            try
+            {
+                _vehicleRepository.MakeVehicleUnSold(vehicleId);
+                return Json(new { success = true, message = "Vehicle was added For Sale successfully." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
 
         [AdminAuthorize]
         public ActionResult EditCarDetails(int VehicleId)
@@ -242,7 +255,8 @@ namespace UncleAuto.Controllers
             }
         }
 
-        public ActionResult EditMotorycleDetails(int VehicleId)
+        [AdminAuthorize]
+        public ActionResult EditMotorcycleDetails(int VehicleId)
         {
             var motorcycle = _vehicleRepository.GetMotorcycleById(VehicleId);
             motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(VehicleId);
@@ -252,7 +266,7 @@ namespace UncleAuto.Controllers
             return View(motorcycle);
         }
         
-        public ActionResult UpdateMotocrycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile)
+        public ActionResult UpdateMotorcycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile)
         {
             try
             {
@@ -273,7 +287,6 @@ namespace UncleAuto.Controllers
                 }
                 _vehicleRepository.UpdateMotorcycle(motorcycle);
                 return Json(new { success = true, message = "Vehicle Updated Successfully." });
-
             }
             catch (Exception ex)
             {
