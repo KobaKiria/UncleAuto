@@ -58,6 +58,7 @@ namespace UncleAuto.Controllers
             Session.Clear();
             return RedirectToAction("Login");
         }
+
         [AdminAuthorize]
         [HttpPost]
         public JsonResult AddNewCar(Vehicle car, HttpPostedFileBase MainPhotoFile)
@@ -171,5 +172,75 @@ namespace UncleAuto.Controllers
             }
         }
 
+        [AdminAuthorize]
+        public JsonResult DeleteVehicle(int vehicleId)
+        {
+            try
+            {
+                _vehicleRepository.DeleteVehicle(vehicleId);
+                return Json(new { success = true, message = "Vehicle is Deleted successfully." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [AdminAuthorize]
+        public JsonResult MakeVehicleSold(int vehicleId, string sellingNote)
+        {
+            try
+            {
+                _vehicleRepository.MakeVehicleSold(vehicleId, sellingNote);
+                return Json(new { success = true, message = "Vehicle was added into Sold vehicles successfully." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        [AdminAuthorize]
+        public ActionResult EditCarDetails(int VehicleId)
+        {
+            var car = _vehicleRepository.GetCarById(VehicleId);
+            car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(VehicleId);
+            car.CarInteriorFeatures = _vehicleRepository.GetCarInteriorByCarId(VehicleId);
+            car.CarMultimediaFeatures = _vehicleRepository.GetCarMultimediaByCarId(VehicleId);
+            car.CarSafetyFeatures = _vehicleRepository.GetCarSafetyByCarId(VehicleId);
+            car.CarOtherFeatures = _vehicleRepository.GetCarOtherFeaturesByCarId(VehicleId);
+            return View(car);
+        }
+
+        public ActionResult UpdateCar(Vehicle car, HttpPostedFileBase MainPhotoFile)
+        {
+            try
+            {
+                if (MainPhotoFile != null && MainPhotoFile.ContentLength > 0)
+                {
+                    string fileName = Path.GetFileName(MainPhotoFile.FileName);
+                    string uploadPath = Server.MapPath("~/UcleAutoPhotos/");
+
+                    if (!Directory.Exists(uploadPath))
+                    {
+                        Directory.CreateDirectory(uploadPath);
+                    }
+
+                    string filePath = Path.Combine(uploadPath, fileName);
+
+                    MainPhotoFile.SaveAs(filePath);
+                    car.MainPhoto = fileName;
+                }
+                _vehicleRepository.UpdateCar(car);
+                    return Json(new { success = true, message = "Vehicle Updated Successfully." });
+                
+                }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+    
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using UncleAuto.Fileter;
 using UncleAuto.Models;
 using UncleAuto.Repository;
 
@@ -28,15 +29,17 @@ namespace UncleAuto.Controllers
             return View(car);
         }
 
-        public ActionResult MotorcycleDetails(int VehicleId)
+        public ActionResult MotorcycleDetails(int vehicleId)
         {
-            var motorcycle = _vehicleRepository.GetMotorcycleById(VehicleId);
-            motorcycle.MotorcycleComfortFeature = _vehicleRepository.GetMotorcycleComfort(VehicleId);
-            motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(VehicleId);
-            motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(VehicleId);
+            var motorcycle = _vehicleRepository.GetMotorcycleById(vehicleId);
+            motorcycle.MotorcycleComfortFeature = _vehicleRepository.GetMotorcycleComfort(vehicleId);
+            motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(vehicleId);
+            motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(vehicleId);
 
             return View(motorcycle);
         }
+
+
 
     }
 }

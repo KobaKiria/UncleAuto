@@ -63,5 +63,30 @@
 </div>
 
 @section scripts {
+    @*
+        მნიშვნელოვანია: jQuery უნდა ჩაიტვირთოს პირველ რიგში, სანამ ნებისმიერი სხვა სკრიპტი,
+        რომელიც მასზეა დამოკიდებული (მაგალითად, Bootstrap JS ან თქვენი EditCarDetails-ის სკრიპტი).
+    *@
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        // ეს console.log დაგეხმარებათ შეამოწმოთ, ჩაიტვირთა თუ არა jQuery
+        if (typeof jQuery != 'undefined') {
+            console.log('jQuery წარმატებით ჩაიტვირთა!');
+        } else {
+            console.error('jQuery ვერ ჩაიტვირთა!');
+        }
+    </script>
+
+    @*
+        თუ იყენებთ Bootstrap-ის JavaScript-ს (რომელიც jQuery-ზეა დამოკიდებული),
+        ის უნდა იყოს jQuery-ის შემდეგ.
+    *@
+    @Scripts.Render("~/bundles/bootstrap") @* თუ ეს bundle შეიცავს Bootstrap JS-ს *@
+
+    @*
+        ეს RenderSection არის ადგილი, სადაც თქვენი კონკრეტული View-ების სკრიპტები
+        (როგორიცაა EditCarDetails.cshtml-ის სკრიპტი) ჩაიტვირთება.
+        ის უნდა იყოს jQuery-ის და მასზე დამოკიდებული სხვა ბიბლიოთეკების შემდეგ.
+    *@
     @RenderSection("scripts", required: false)
 }

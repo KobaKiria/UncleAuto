@@ -7,29 +7,41 @@
 <style>
     .vehicle-detail-link {
         cursor: pointer;
-        display: block; /* Make the anchor fill the space */
-        height: 100%; /* Make the anchor take full height of parent */
-        overflow: hidden; /* Hide overflow from scale transform */
-        border-radius: 0.5rem; /* Ensure rounded corners for the container */
+        display: block;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 0.5rem;
     }
 
-        .vehicle-detail-link img {
-            transition: transform 0.3s ease-in-out; /* Smooth transition for movement */
-            height: 100%; /* Ensure image fills height */
-            object-fit: cover; /* Ensure image covers the area */
-        }
+    .image-container {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 0.5rem;
+    }
 
-        .vehicle-detail-link:hover img {
-            transform: scale(1.05); /* Subtle zoom effect on hover */
-        }
+    .vehicle-detail-link img {
+        transition: transform 0.3s ease-in-out;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
 
-    /* Additional style to ensure rounded corners on card-img if it's default */
+    .vehicle-detail-link:hover img {
+        transform: scale(1.05);
+    }
+
     .card-img {
-        border-radius: 0.5rem !important; /* Ensure rounded corners on the image itself */
+        border-radius: 0.5rem !important;
     }
 
-    body {
-        background-color: #f5f5f5; /* ან სხვა მონაცრისფრო ტონი */
+    .card-body .row.gx-2 > div {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .card-body .small.text-muted {
+        font-size: 0.85rem;
     }
 
     .btn-custom-dark-blue {
@@ -39,13 +51,14 @@
     }
 
         .btn-custom-dark-blue:hover {
-            background-color: #2C3E50 !important; /* Slightly lighter shade on hover */
+            background-color: #2C3E50 !important;
             border-color: #2C3E50 !important;
         }
 
     .btn-outline-custom-dark-blue {
         color: #1A2A3A !important;
         border-color: #1A2A3A !important;
+        background-color: transparent !important;
     }
 
         .btn-outline-custom-dark-blue:hover {
@@ -62,6 +75,22 @@
     .text-custom-dark-blue {
         color: #1A2A3A !important;
     }
+
+    body {
+        background-color: #f5f5f5;
+    }
+
+    .action-icon-button {
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0.2rem;
+        border-radius: 5px;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+        .action-icon-button:hover {
+            background-color: rgba(0,0,0,0.1);
+        }
 </style>
 <main>
     <div class="container my-4">
@@ -116,25 +145,14 @@
                             }
                         </select>
                     </div>
-
-                    <div class="col-md-2" id="engineFromField">
+                    <div class="col-md-2">
                         <label for="engineFrom" class="form-label">Engine From (L)</label>
                         <input type="number" step="0.1" class="form-control" id="engineFrom" name="EngineFrom">
                     </div>
-                    <div class="col-md-2" id="engineToField">
+                    <div class="col-md-2">
                         <label for="engineTo" class="form-label">Engine To (L)</label>
                         <input type="number" step="0.1" class="form-control" id="engineTo" name="EngineTo">
                     </div>
-
-                    <div class="col-md-2 d-none" id="ccFromField">
-                        <label for="ccFrom" class="form-label">CC (From)</label>
-                        <input type="number" class="form-control" id="ccFrom" name="CCFrom">
-                    </div>
-                    <div class="col-md-2 d-none" id="ccToField">
-                        <label for="ccTo" class="form-label">CC (To)</label>
-                        <input type="number" class="form-control" id="ccTo" name="CCTo">
-                    </div>
-
                     <div class="col-12">
                         <button type="submit" class="btn btn-custom-dark-blue">Search</button>
                     </div>
@@ -189,38 +207,51 @@
                                         </a>
                                     </h5>
                                     <div class="d-flex align-items-center flex-shrink-0 ms-3">
-                                        <h4 class="text-custom-dark-blue">$@vehicle.Price.ToString("N0")</h4>
+                                        <h4 class="mb-0 text-custom-dark-blue">$@vehicle.Price.ToString("N0")</h4>
                                     </div>
                                 </div>
 
                                 <div class="row gx-2 gy-1 mb-2 small text-muted">
                                     <div class="col-6 d-flex align-items-center">
                                         <i class="bi bi-speedometer me-2" title="Mileage"></i>
-                                        <span>@vehicle.Mileage.ToString("N0") km</span>
+                                        <span>Mileage: <span class="fw-bold">@vehicle.Mileage.ToString("N0") km</span></span>
                                     </div>
                                     <div class="col-6 d-flex align-items-center">
                                         <i class="bi bi-gear-wide-connected me-2" title="Transmission"></i>
-                                        <span>@vehicle.TransmissionType.ToString()</span>
+                                        <span>Transmission: <span class="fw-bold">@vehicle.TransmissionType.ToString()</span></span>
                                     </div>
                                     <div class="col-6 d-flex align-items-center">
                                         <i class="bi bi-fuel-pump me-2" title="Fuel Type"></i>
-                                        <span>@vehicle.FuelType.ToString()</span>
+                                        <span>Fuel Type: <span class="fw-bold">@vehicle.FuelType.ToString()</span></span>
                                     </div>
                                     <div class="col-6 d-flex align-items-center">
                                         <i class="bi bi-palette me-2" title="Color"></i>
-                                        <span>Color: @vehicle.ExteriorColor.ToString()</span>
+                                        <span>Color: <span class="fw-bold">@vehicle.ExteriorColor.ToString()</span></span>
                                     </div>
                                 </div>
 
-                                <div class="d-flex align-items-center text-muted small mt-auto">
-                                    <span class="me-3"><i class="bi bi-clock me-1"></i>@FormatTimeAgo(vehicle.AddedTime)</span>
-                                    <span><i class="bi bi-eye me-1"></i>@vehicle.ViewedTimes views</span>
+                                <div class="d-flex align-items-center justify-content-between text-muted small mt-auto">
+                                    <div>
+                                        <span class="me-3"><i class="bi bi-clock me-1"></i>@FormatTimeAgo(vehicle.AddedTime)</span>
+                                        <span><i class="bi bi-eye me-1"></i>@vehicle.ViewedTimes views</span>
+                                    </div>
+                                    <div class="d-flex align-items-center ms-auto">
+                                        @if (Session["AdminId"] != null)
+                                        {
+                                           <i class="bi bi-pencil action-icon-button text-info ms-2 edit-btn" 
+                                              data-vehicle-id="@vehicle.Id"
+                                              data-vehicle-type="@vehicle.Type"
+                                              title="Edit Vehicle"></i>
+                                            <i class="bi bi-tag-fill action-icon-button text-warning ms-2 mark-as-sold-btn" data-vehicle-id="@vehicle.Id" title="Mark as Sold"></i>
+                                            <i class="bi bi-trash-fill action-icon-button text-danger ms-2 delete-vehicle-btn" data-vehicle-id="@vehicle.Id" title="Delete Vehicle"></i>
+                                        }
+                                        </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            }
+                                        }
         }
         else
         {
@@ -231,36 +262,33 @@
     </div>
 </main>
 
+<div class="modal fade" id="markAsSoldModal" tabindex="-1" aria-labelledby="markAsSoldModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="markAsSoldModalLabel">Mark Vehicle as Sold</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="soldVehicleId" value="" /> 
+                <div class="mb-3">
+                    <label for="sellingNoteTextarea" class="form-label">Selling Note</label>
+                    <textarea class="form-control" id="sellingNoteTextarea" rows="3">Sold at PNC Auto Parking LLC</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmMarkAsSoldBtn">Make Sold</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
         $(document).ready(function () {
-            // Function to toggle engine/CC fields based on vehicle type
-            function toggleEngineCCFields() {
-                const selectedVehicleType = $('input[name="VehicleType"]:checked').val();
-
-                if (selectedVehicleType === "Car") {
-                    $('#engineFromField, #engineToField').removeClass('d-none');
-                    $('#ccFromField, #ccToField').addClass('d-none');
-                    // Clear CC fields when switching to Car
-                    $('#ccFrom, #ccTo').val('');
-                } else if (selectedVehicleType === "Motorcycle") {
-                    $('#engineFromField, #engineToField').addClass('d-none');
-                    $('#ccFromField, #ccToField').removeClass('d-none');
-                    // Clear Engine fields when switching to Motorcycle
-                    $('#engineFrom, #engineTo').val('');
-                }
-            }
-
-            // Initial call to set correct fields on page load (e.g., if page reloads with Motorcycle selected)
-            toggleEngineCCFields();
-
-            // Event listener for vehicle type radio buttons
-            $('input[name="VehicleType"]').on('change', function () {
-                toggleEngineCCFields();
-            });
-
-            // Existing code for vehicle detail links
             $(".vehicle-detail-link").on("click", function (e) {
                 e.preventDefault();
                 var vehicleId = $(this).data("vehicle-id");
@@ -280,6 +308,106 @@
                 }
             });
 
+            $(document).ready(function () {
+    $(".edit-btn").on("click", function (e) {
+        e.preventDefault();
+
+        var vehicleId = $(this).data("vehicle-id");
+        var vehicleType = $(this).data("vehicle-type");
+
+        var actionName = "";
+        if (vehicleType === "Car") {
+            actionName = "EditCarDetails";
+        } else if (vehicleType === "Motorcycle") {
+            actionName = "EditMotorcycleDetails";
+        }
+
+        if (actionName) {
+            var url = "@Url.Action("ActionNamePlaceholder", "Admin")"
+                .replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+            window.location.href = url;
+        } else {
+            console.error("Unknown vehicle type:", vehicleType);
+        }
+    });
+});
+
+            // Click handler for the delete icon
+            $(".delete-vehicle-btn").on("click", function (e) {
+                e.stopPropagation();
+                var vehicleId = $(this).data("vehicle-id");
+
+                if (confirm("Are you sure you want to delete this vehicle? This action cannot be undone.")) {
+                    $.ajax({
+                        url: '@Url.Action("DeleteVehicle", "Admin")',
+                        type: 'POST',
+                        data: { vehicleId: vehicleId },
+                        success: function (response) {
+                            if (response.success) {
+                                alert(response.message || "Vehicle deleted successfully!");
+                                location.reload();
+                            } else {
+                                alert(response.message || "Error deleting vehicle.");
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            alert("Server error: " + (xhr.responseJSON ? xhr.responseJSON.message : error));
+                        }
+                    });
+                }
+            });
+
+            // Click handler for the "Mark as Sold" icon
+            $(".mark-as-sold-btn").on("click", function (e) {
+                e.stopPropagation(); // Prevent the parent link's click event
+                var vehicleId = $(this).data("vehicle-id");
+
+                // Store the vehicle ID in the modal's hidden input
+                $("#soldVehicleId").val(vehicleId);
+
+                // Set the default selling note
+                $("#sellingNoteTextarea").val("Sold at PNC Auto Parking LLC");
+
+                // Show the modal
+                var markAsSoldModal = new bootstrap.Modal(document.getElementById('markAsSoldModal'));
+                markAsSoldModal.show();
+            });
+
+            // Click handler for the "Make Sold" button inside the modal
+            $("#confirmMarkAsSoldBtn").on("click", function () {
+                var vehicleId = $("#soldVehicleId").val();
+                var sellingNote = $("#sellingNoteTextarea").val();
+
+                // Close the modal first
+                var markAsSoldModal = bootstrap.Modal.getInstance(document.getElementById('markAsSoldModal'));
+                markAsSoldModal.hide();
+
+                $.ajax({
+                    url: '@Url.Action("MakeVehicleSold", "Admin")',
+                    type: 'POST',
+                    data: { vehicleId: vehicleId, sellingNote: sellingNote },
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message || "Vehicle marked as sold successfully!");
+                            location.reload(); // Reload the page to reflect changes
+                        } else {
+                            alert(response.message || "Error marking vehicle as sold.");
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert("Server error: " + (xhr.responseJSON ? xhr.responseJSON.message : error));
+                    }
+                });
+            });
+
+
+            const vehicleTypeRadios = document.querySelectorAll('input[name="VehicleType"]');
+            vehicleTypeRadios.forEach(radio => {
+                radio.addEventListener('change', function () {
+                    console.log('Selected Vehicle Type:', this.value);
+                });
+            });
+
             const sortOptions = document.getElementById('sortOptions');
             sortOptions.addEventListener('change', function () {
                 const selectedSort = this.value;
@@ -292,8 +420,7 @@
             const currentSortOrder = urlParams.get('sortOrder') || 'date_desc';
             sortOptions.value = currentSortOrder;
         });
-        </script>
-    
+    </script>
 }
 
 @functions {

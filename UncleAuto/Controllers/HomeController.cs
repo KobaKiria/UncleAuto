@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
-using System.Linq;
-using System.Web;
+﻿using System.Collections.Generic;
 using System.Web.Mvc;
+using UncleAuto.Fileter;
 using UncleAuto.Models;
 using UncleAuto.Repository;
+
 
 namespace UncleAuto.Controllers
 {
@@ -36,5 +34,13 @@ namespace UncleAuto.Controllers
             ViewBag.Message = "Your contact page.";
             return View();
         }
+
+        public ActionResult GetSoldVehicles()
+        {
+            List<Vehicle> SoldVehicles = _vehicleRepository.GetSoldVehicles();
+            return View(SoldVehicles);
+        }
+
+       
     }
 }

@@ -1,0 +1,247 @@
+﻿@model List<UncleAuto.Models.Vehicle>
+@{
+    ViewBag.Title = "GetSoldVehicles";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+    .vehicle-detail-link {
+        cursor: pointer;
+        display: block; /* Make the anchor fill the space */
+        height: 100%; /* Make the anchor take full height of parent */
+        overflow: hidden; /* Hide overflow from scale transform */
+        border-radius: 0.5rem; /* Ensure rounded corners for the container */
+    }
+
+        .vehicle-detail-link img {
+            transition: transform 0.3s ease-in-out; /* Smooth transition for movement */
+            height: 100%; /* Ensure image fills height */
+            object-fit: cover; /* Ensure image covers the area */
+        }
+
+        .vehicle-detail-link:hover img {
+            transform: scale(1.05); /* Subtle zoom effect on hover */
+        }
+
+    /* Additional style to ensure rounded corners on card-img if it's default */
+    .card-img {
+        border-radius: 0.5rem !important; /* Ensure rounded corners on the image itself */
+    }
+
+    body {
+        background-color: #f5f5f5; /* ან სხვა მონაცრისფრო ტონი */
+    }
+
+    .btn-custom-dark-blue {
+        background-color: #1A2A3A !important;
+        border-color: #1A2A3A !important;
+        color: white !important;
+    }
+
+        .btn-custom-dark-blue:hover {
+            background-color: #2C3E50 !important; /* Slightly lighter shade on hover */
+            border-color: #2C3E50 !important;
+        }
+
+    .btn-outline-custom-dark-blue {
+        color: #1A2A3A !important;
+        border-color: #1A2A3A !important;
+    }
+
+        .btn-outline-custom-dark-blue:hover {
+            background-color: #1A2A3A !important;
+            color: white !important;
+        }
+
+    .btn-check:checked + .btn-outline-custom-dark-blue {
+        background-color: #1A2A3A !important;
+        border-color: #1A2A3A !important;
+        color: white !important;
+    }
+
+    .text-custom-dark-blue {
+        color: #1A2A3A !important;
+    }
+</style>
+<main>
+    <div class="container my-4">
+    </div>
+    <hr class="my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Sold Vehicles</h4>
+
+        <div class="d-flex gap-2">
+            <div>
+                <label class="form-label mb-0 me-1">Sort by:</label>
+            </div>
+            <select class="form-select form-select-sm" id="sortOptions" style="width: 200px;">
+                <option value="date_desc">Newest First</option>
+                <option value="date_asc">Oldest First</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var vehicle in Model)
+            {
+                <div class="card shadow-sm h-100">
+                    <div class="row g-0">
+                        <div class="col-md-4">
+                            <div class="image-container">
+                                <a class="vehicle-detail-link" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()">
+                                    @{
+                                        string imageVirtualPath = "/UcleAutoPhotos/";
+                                        var imageUrl = !string.IsNullOrEmpty(vehicle.MainPhoto) ? imageVirtualPath + vehicle.MainPhoto : Url.Content("~/images/placeholder.jpg");
+                                    }
+                                    <img src="@imageUrl" class="card-img" alt="@vehicle.Title Photo">
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <div class="card-body d-flex flex-column justify-content-between h-100 py-3">
+
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title mb-0">
+                                        <a class="vehicle-detail-link text-decoration-none text-dark" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()">
+                                            @vehicle.Title <small class="text-muted">@vehicle.Year</small>
+                                        </a>
+                                    </h5>
+                                    <div class="d-flex align-items-center flex-shrink-0 ms-3">
+                                        <h4 class="text-custom-dark-blue">$@vehicle.Price.ToString("N0")</h4>
+                                    </div>
+                                </div>
+
+                                <div class="row gx-2 gy-1 mb-2 small text-muted">
+                                    <div class="col-6 d-flex align-items-center">
+                                        <i class="bi bi-speedometer me-2" title="Mileage"></i>
+                                        <span>@vehicle.Mileage.ToString("N0") km</span>
+                                    </div>
+                                    <div class="col-6 d-flex align-items-center">
+                                        <i class="bi bi-gear-wide-connected me-2" title="Transmission"></i>
+                                        <span>@vehicle.TransmissionType.ToString()</span>
+                                    </div>
+                                    <div class="col-6 d-flex align-items-center">
+                                        <i class="bi bi-fuel-pump me-2" title="Fuel Type"></i>
+                                        <span>@vehicle.FuelType.ToString()</span>
+                                    </div>
+                                    <div class="col-6 d-flex align-items-center">
+                                        <i class="bi bi-palette me-2" title="Color"></i>
+                                        <span>Color: @vehicle.ExteriorColor.ToString()</span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center text-muted small mt-auto">
+                                    <span class="me-3"><i class="bi bi-clock me-1"></i>@FormatTimeAgo(vehicle.AddedTime)</span>
+                                    <span><i class="bi bi-eye me-1"></i>@vehicle.ViewedTimes views</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center mt-5">
+                <h4>No active vehicles found.</h4>
+            </div>
+        }
+    </div>
+</main>
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Function to toggle engine/CC fields based on vehicle type
+            function toggleEngineCCFields() {
+                const selectedVehicleType = $('input[name="VehicleType"]:checked').val();
+
+                if (selectedVehicleType === "Car") {
+                    $('#engineFromField, #engineToField').removeClass('d-none');
+                    $('#ccFromField, #ccToField').addClass('d-none');
+                    // Clear CC fields when switching to Car
+                    $('#ccFrom, #ccTo').val('');
+                } else if (selectedVehicleType === "Motorcycle") {
+                    $('#engineFromField, #engineToField').addClass('d-none');
+                    $('#ccFromField, #ccToField').removeClass('d-none');
+                    // Clear Engine fields when switching to Motorcycle
+                    $('#engineFrom, #engineTo').val('');
+                }
+            }
+
+            // Initial call to set correct fields on page load (e.g., if page reloads with Motorcycle selected)
+            toggleEngineCCFields();
+
+            // Event listener for vehicle type radio buttons
+            $('input[name="VehicleType"]').on('change', function () {
+                toggleEngineCCFields();
+            });
+
+            // Existing code for vehicle detail links
+            $(".vehicle-detail-link").on("click", function (e) {
+                e.preventDefault();
+                var vehicleId = $(this).data("vehicle-id");
+                var vehicleType = $(this).data("vehicle-type");
+
+                var actionName = "";
+                if (vehicleType === "Car") {
+                    actionName = "CarDetails";
+                } else if (vehicleType === "Motorcycle") {
+                    actionName = "MotorcycleDetails";
+                }
+
+                if (actionName) {
+                    window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+                } else {
+                    console.error("Unknown vehicle type:", vehicleType);
+                }
+            });
+
+            const sortOptions = document.getElementById('sortOptions');
+            sortOptions.addEventListener('change', function () {
+                const selectedSort = this.value;
+                const currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set('sortOrder', selectedSort);
+                window.location.href = currentUrl.toString();
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentSortOrder = urlParams.get('sortOrder') || 'date_desc';
+            sortOptions.value = currentSortOrder;
+        });
+    </script>
+
+}
+
+@functions {
+    public string FormatTimeAgo(DateTime addedTime)
+    {
+        var timeSpan = DateTime.Now - addedTime;
+
+        if (timeSpan.TotalMinutes < 60)
+        {
+            return $"{timeSpan.Minutes} minute{(timeSpan.Minutes == 1 ? "" : "s")} ago";
+        }
+        else if (timeSpan.TotalHours < 24)
+        {
+            return $"{timeSpan.Hours} hour{(timeSpan.Hours == 1 ? "" : "s")} ago";
+        }
+        else if (timeSpan.TotalDays < 7)
+        {
+            return $"{timeSpan.Days} day{(timeSpan.Days == 1 ? "" : "s")} ago";
+        }
+        else
+        {
+            return addedTime.ToString("yyyy-MM-dd");
+        }
+    }
+}
+
+

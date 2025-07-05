@@ -1,0 +1,400 @@
+﻿@model UncleAuto.Models.Vehicle
+@{
+    ViewBag.Title = "EditCarDetails";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="col-12">
+    <div class="card shadow-sm h-100">
+        <div class="card-header">
+            Edit Car
+        </div>
+        <div class="card-body">
+            <form id="EditCarForm" action="/Admin/UpdateCar" method="post" enctype="multipart/form-data">
+                @Html.HiddenFor(m => m.Id) 
+                @Html.HiddenFor(m => m.AddedTime) 
+                @Html.HiddenFor(m => m.ViewedTimes) 
+                @Html.HiddenFor(m => m.MainPhoto)
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="carTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="carTitle" name="Title" value="@Model.Title" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carMileage" class="form-label">Mileage</label>
+                        <input type="number" class="form-control" id="carMileage" name="Mileage" value="@Model.Mileage" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carMake" class="form-label">Make</label>
+                        <select class="form-control" id="carMake" name="Make" required>
+                            <option value="">Choose Make</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carFuelType" class="form-label">Fuel Type</label>
+                        <select class="form-select" id="carFuelType" name="FuelType" required>
+                            @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
+                            {
+                                <option value="@fuelType" @(Model.FuelType.ToString() == fuelType.ToString() ? "selected" : "")>@fuelType</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carModel" class="form-label">Model</label>
+                        <select class="form-control" id="carModel" name="Model" required>
+                            <option value="">Choose Model</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carCylinders" class="form-label">Cylinders</label>
+                        <input type="number" class="form-control" id="carCylinders" name="Cylinders" value="@Model.Cylinders">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carTransmission" class="form-label">Transmission</label>
+                        <select class="form-select" id="carTransmission" name="TransmissionType" required>
+                            @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
+                            {
+                                <option value="@transmissionType" @(Model.TransmissionType.ToString() == transmissionType.ToString() ? "selected" : "")>@transmissionType</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carExteriorColor" class="form-label">Exterior Color</label>
+                        <select class="form-select" id="carExteriorColor" name="ExteriorColor">
+                            @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
+                            {
+                                <option value="@color" @(Model.ExteriorColor.ToString() == color.ToString() ? "selected" : "")>@color</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carInteriorColor" class="form-label">Interior Color</label>
+                        <select class="form-select" id="carInteriorColor" name="InteriorColor">
+                            @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
+                            {
+                                <option value="@color" @(Model.InteriorColor.ToString() == color.ToString() ? "selected" : "")>@color</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carInteriorMaterial" class="form-label">Interior Material</label>
+                        <select class="form-select" id="carInteriorMaterial" name="InteriorMaterial">
+                            @foreach (var material in Enum.GetValues(typeof(UncleAuto.Models.InteriorMaterial)))
+                            {
+                                <option value="@material" @(Model.InteriorMaterial.ToString() == material.ToString() ? "selected" : "")>@material</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carDriveWheels" class="form-label">Drive Wheels</label>
+                        <select class="form-select" id="carDriveWheels" name="DriveWheels">
+                            @foreach (var drive in Enum.GetValues(typeof(UncleAuto.Models.DriveWheels)))
+                            {
+                                <option value="@drive" @(Model.DriveWheels.ToString() == drive.ToString() ? "selected" : "")>@drive</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carEngineVolume" class="form-label">Engine Volume</label>
+                        <input type="number" step="0.1" class="form-control" id="carEngineVolume" name="EngineVolume" value="@Model.EngineVolume">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carCategory" class="form-label">Category</label>
+                        <select class="form-select" id="carCategory" name="Category">
+                            @foreach (var category in Enum.GetValues(typeof(UncleAuto.Models.Category)))
+                            {
+                                <option value="@category" @(Model.Category.ToString() == category.ToString() ? "selected" : "")>@category</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3 form-check d-flex align-items-center">
+                        <input type="checkbox" class="form-check-input me-2" id="carHasTurbo" value="true" name="Turbo" @(Model.Turbo ? "checked" : "")>
+                        <label class="form-check-label" for="carHasTurbo">Has Turbo</label>
+                        <input type="hidden" name="Turbo" value="false" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carVinCode" class="form-label">VIN Code</label>
+                        <input type="text" class="form-control" id="carVinCode" name="VinCode" value="@Model.VinCode">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carYear" class="form-label">Year</label>
+                        <input type="text" class="form-control" id="carYear" name="Year" value="@Model.Year">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carPrice" class="form-label">Price</label>
+                        <input type="text" class="form-control" id="carPrice" name="Price" value="@Model.Price">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="carLocation" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="carLocation" name="Location" value="@Model.Location">
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label for="carDescription" class="form-label">Description</label>
+                        <textarea class="form-control textarea-resizable" id="carDescription" name="Description">@Model.Description</textarea>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label for="carMainPhoto" class="form-label">Main Photo</label>
+                        @if (!string.IsNullOrEmpty(Model.MainPhoto))
+                        {
+                            <div class="mb-2">
+                                <p>Current Photo: <a href="/UcleAutoPhotos/@Model.MainPhoto" target="_blank">View Current Photo</a></p>
+                                <img src="/UcleAutoPhotos/@Model.MainPhoto" alt="Current Main Photo" style="max-width: 200px; height: auto;" class="img-thumbnail" />
+                            </div>
+                        }
+                        <input type="file" class="form-control" id="carMainPhoto" name="MainPhotoFile" accept="image/*">
+                        <small class="form-text text-muted">Upload a new photo to replace the current one.</small>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <h6>Comfort</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.ClimateControl" value="true" id="carComfortClimateControl" @(Model.CarComfortFeatures?.ClimateControl == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortClimateControl">Climate Control</label>
+                                    <input type="hidden" name="CarComfortFeatures.ClimateControl" value="false" /> 
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.HeatedSteeringWheel" value="true" id="carComfortHeatedSteeringWheel" @(Model.CarComfortFeatures?.HeatedSteeringWheel == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortHeatedSteeringWheel">Heated Steering Wheel</label>
+                                    <input type="hidden" name="CarComfortFeatures.HeatedSteeringWheel" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.HeatedSeats" value="true" id="carComfortHeatedSeats" @(Model.CarComfortFeatures?.HeatedSeats == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortHeatedSeats">Heated Seats</label>
+                                    <input type="hidden" name="CarComfortFeatures.HeatedSeats" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.VentilatedSeats" value="true" id="carComfortVentilatedSeats" @(Model.CarComfortFeatures?.VentilatedSeats == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortVentilatedSeats">Ventilated Seats</label>
+                                    <input type="hidden" name="CarComfortFeatures.VentilatedSeats" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.ElectricWindows" value="true" id="carComfortElectricWindows" @(Model.CarComfortFeatures?.ElectricWindows == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortElectricWindows">Electric Windows</label>
+                                    <input type="hidden" name="CarComfortFeatures.ElectricWindows" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.ElectricMirrors" value="true" id="carComfortElectricMirrors" @(Model.CarComfortFeatures?.ElectricMirrors == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortElectricMirrors">Electric Mirrors</label>
+                                    <input type="hidden" name="CarComfortFeatures.ElectricMirrors" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.PowerSteering" value="true" id="carComfortPowerSteering" @(Model.CarComfortFeatures?.PowerSteering == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortPowerSteering">Power Steering</label>
+                                    <input type="hidden" name="CarComfortFeatures.PowerSteering" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.CentralLocking" value="true" id="carComfortCentralLocking" @(Model.CarComfortFeatures?.CentralLocking == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortCentralLocking">Central Locking</label>
+                                    <input type="hidden" name="CarComfortFeatures.CentralLocking" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarComfortFeatures.StartStopSystem" value="true" id="carComfortStartStopSystem" @(Model.CarComfortFeatures?.StartStopSystem == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carComfortStartStopSystem">Start/Stop System</label>
+                                    <input type="hidden" name="CarComfortFeatures.StartStopSystem" value="false" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <h6>Interior</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarInteriorFeatures.Sunroof" value="true" id="carInteriorSunroof" @(Model.CarInteriorFeatures?.Sunroof == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carInteriorSunroof">Sunroof</label>
+                                    <input type="hidden" name="CarInteriorFeatures.Sunroof" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarInteriorFeatures.SeatHeating" value="true" id="carInteriorSeatHeating" @(Model.CarInteriorFeatures?.SeatHeating == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carInteriorSeatHeating">Seat Heating</label>
+                                    <input type="hidden" name="CarInteriorFeatures.SeatHeating" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarInteriorFeatures.SeatMemory" value="true" id="carInteriorSeatMemory" @(Model.CarInteriorFeatures?.SeatMemory == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carInteriorSeatMemory">Seat Memory</label>
+                                    <input type="hidden" name="CarInteriorFeatures.SeatMemory" value="false" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <h6>Safety</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.ABS" value="true" id="carSafetyABS" @(Model.CarSafetyFeatures?.ABS == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carSafetyABS">ABS</label>
+                                    <input type="hidden" name="CarSafetyFeatures.ABS" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.StabilityControlSystem" value="true" id="carSafetyStabilityControlSystem" @(Model.CarSafetyFeatures?.StabilityControlSystem == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carSafetyStabilityControlSystem">Stability Control System</label>
+                                    <input type="hidden" name="CarSafetyFeatures.StabilityControlSystem" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.Airbags" value="true" id="carSafetyAirbags" @(Model.CarSafetyFeatures?.Airbags == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carSafetyAirbags">Airbags</label>
+                                    <input type="hidden" name="CarSafetyFeatures.Airbags" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.CentralLockingSystem" value="true" id="carSafetyCentralLockingSystem" @(Model.CarSafetyFeatures?.CentralLockingSystem == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carSafetyCentralLockingSystem">Central Locking System</label>
+                                    <input type="hidden" name="CarSafetyFeatures.CentralLockingSystem" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarSafetyFeatures.ParkingSensors" value="true" id="carSafetyParkingSensors" @(Model.CarSafetyFeatures?.ParkingSensors == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carSafetyParkingSensors">Parking Sensors</label>
+                                    <input type="hidden" name="CarSafetyFeatures.ParkingSensors" value="false" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <h6>Multimedia</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.CDPlayer" value="true" id="carMultimediaCDPlayer" @(Model.CarMultimediaFeatures?.CDPlayer == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carMultimediaCDPlayer">CD Player</label>
+                                    <input type="hidden" name="CarMultimediaFeatures.CDPlayer" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.AUX" value="true" id="carMultimediaAUX" @(Model.CarMultimediaFeatures?.AUX == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carMultimediaAUX">AUX</label>
+                                    <input type="hidden" name="CarMultimediaFeatures.AUX" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.Bluetooth" value="true" id="carMultimediaBluetooth" @(Model.CarMultimediaFeatures?.Bluetooth == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carMultimediaBluetooth">Bluetooth</label>
+                                    <input type="hidden" name="CarMultimediaFeatures.Bluetooth" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarMultimediaFeatures.OnBoardComputer" value="true" id="carMultimediaOnBoardComputer" @(Model.CarMultimediaFeatures?.OnBoardComputer == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carMultimediaOnBoardComputer">On-Board Computer</label>
+                                    <input type="hidden" name="CarMultimediaFeatures.OnBoardComputer" value="false" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <h6>Other</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarOtherFeatures.AlloyWheels" value="true" id="carOtherAlloyWheels" @(Model.CarOtherFeatures?.AlloyWheels == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carOtherAlloyWheels">Alloy Wheels</label>
+                                    <input type="hidden" name="CarOtherFeatures.AlloyWheels" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarOtherFeatures.CruiseControl" value="true" id="carOtherCruiseControl" @(Model.CarOtherFeatures?.CruiseControl == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carOtherCruiseControl">Cruise Control</label>
+                                    <input type="hidden" name="CarOtherFeatures.CruiseControl" value="false" />
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="CarOtherFeatures.LightSensor" value="true" id="carOtherLightSensor" @(Model.CarOtherFeatures?.LightSensor == true ? "checked" : "")>
+                                    <label class="form-check-label" for="carOtherLightSensor">Light Sensor</label>
+                                    <input type="hidden" name="CarOtherFeatures.LightSensor" value="false" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $('#EditCarForm').on('submit', function (e) {
+                e.preventDefault();
+
+                var formData = new FormData(this);
+
+                $.ajax({
+                    url: $(this).attr('action'), 
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        if (response.success) {
+                            alert('Car details updated successfully!'); 
+                            window.location.href = '/Home/Index';
+                        } else {
+                            alert(response.message || 'Error updating car details.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", status, error);
+                        alert('Server error: ' + (xhr.responseJSON ? xhr.responseJSON.message : error) + '. Please try again later.');
+                    }
+                });
+            });
+
+            var initialMake = '@Model.Make'; 
+            var initialModel = '@Model.Model'; 
+
+            var getCarMakesUrl = '@Url.Action("GetCarMakes", "Admin")';
+            console.log("Fetching car makes from: " + getCarMakesUrl);
+            $.getJSON(getCarMakesUrl, function (data) {
+                console.log("Car Makes data received:", data);
+                var $carMake = $('#carMake');
+                $.each(data, function (i, item) {
+                    var isSelected = (item.MakeName === initialMake);
+                    $carMake.append($('<option>', {
+                        value: item.MakeName,
+                        text: item.MakeName,
+                        selected: isSelected 
+                    }));
+                });
+
+                if (initialMake) {
+                    loadModels(initialMake, initialModel);
+                } else {
+                    $('#carModel').prop('disabled', true); 
+                }
+            }).fail(function(jqXHR, textStatus, errorThrown) {
+                console.error("Error fetching car makes:", textStatus, errorThrown, jqXHR.responseText);
+            });
+
+            function loadModels(makeName, selectedModel) {
+                var $carModel = $('#carModel');
+                $carModel.empty().append($('<option>', {
+                    value: '',
+                    text: 'Choose Model'
+                })).prop('disabled', true);
+
+                if (makeName) {
+                    var getCarModelsUrl = '@Url.Action("GetCarModels", "Admin")';
+                    console.log("Fetching car models for make '" + makeName + "' from: " + getCarModelsUrl);
+                    $.getJSON(getCarModelsUrl, { MakeName: makeName }, function (data) {
+                        console.log("Car Models data received for make '" + makeName + "':", data);
+                        $.each(data, function (i, item) {
+                            var isSelected = (item.ModelName === selectedModel);
+                            $carModel.append($('<option>', {
+                                value: item.ModelName,
+                                text: item.ModelName,
+                                selected: isSelected 
+                            }));
+                        });
+                        $carModel.prop('disabled', false);
+                    }).fail(function(jqXHR, textStatus, errorThrown) {
+                        console.error("Error loading models for make '" + makeName + "':", textStatus, errorThrown, jqXHR.responseText);
+                    });
+                }
+            }
+
+            $('#carMake').change(function () {
+                var makeName = $(this).val();
+                loadModels(makeName, null); 
+            });
+
+            $('input[name="Turbo"]').on('change', function() {
+                if (!$(this).is(':checked')) {
+                    $(this).next('input[type="hidden"]').val('false');
+                } else {
+                    $(this).is(':checked') && $(this).next('input[type="hidden"]').val('true'); 
+                }
+            });
+        });
+    </script>
+}
+
+
