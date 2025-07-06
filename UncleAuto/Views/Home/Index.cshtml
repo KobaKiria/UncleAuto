@@ -91,6 +91,12 @@
         .action-icon-button:hover {
             background-color: rgba(0,0,0,0.1);
         }
+    .search-input-group .input-group-text {
+        background-color: white; /* Match input background */
+        border-left: none; /* Remove left border */
+        border-color: #ced4da; /* Match input border color */
+        color: #6c757d; /* Muted icon color */
+    }
 </style>
 <main>
     <div class="container my-4">
@@ -109,31 +115,36 @@
                         </div>
                     </div>
                 </div>
-
-                <form class="row g-3" method="get" action="/Vehicle/Search">
+                <div class="col-12 mb-3">
+                    <div class="col-12 mb-3 d-flex justify-content-center">
+                        <input type="text" class="form-control" id="searchKeyword" name="SearchKeyword" placeholder="Enter search keyword" value="@ViewBag.CurrentSearchKeyword">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    </div>
+                </div>
+                <form class="row g-3" method="get" action="/Home/Index">
                     <div class="col-md-4">
                         <label for="make" class="form-label">Make</label>
-                        <input type="text" class="form-control" id="make" name="Make" placeholder="e.g. Toyota">
+                        <input type="text" class="form-control" id="make" name="Make" placeholder="e.g. Toyota" value="@ViewBag.CurrentMake">
                     </div>
                     <div class="col-md-4">
                         <label for="model" class="form-label">Model</label>
-                        <input type="text" class="form-control" id="model" name="Model" placeholder="e.g. Corolla">
+                        <input type="text" class="form-control" id="model" name="Model" placeholder="e.g. Corolla" value="@ViewBag.CurrentModel">
                     </div>
                     <div class="col-md-2">
                         <label for="yearFrom" class="form-label">Year (From)</label>
-                        <input type="number" class="form-control" id="yearFrom" name="YearFrom" min="1900" max="2099">
+                        <input type="number" class="form-control" id="yearFrom" name="YearFrom" min="1900" max="2099" value="@ViewBag.CurrentYearFrom">
                     </div>
                     <div class="col-md-2">
                         <label for="yearTo" class="form-label">Year (To)</label>
-                        <input type="number" class="form-control" id="yearTo" name="YearTo" min="1900" max="2099">
+                        <input type="number" class="form-control" id="yearTo" name="YearTo" min="1900" max="2099" value="@ViewBag.CurrentYearTo">
                     </div>
                     <div class="col-md-2">
                         <label for="priceFrom" class="form-label">Price From ($)</label>
-                        <input type="number" class="form-control" id="priceFrom" name="PriceFrom" step="100">
+                        <input type="number" class="form-control" id="priceFrom" name="PriceFrom" step="100" value="@ViewBag.CurrentPriceFrom">
                     </div>
                     <div class="col-md-2">
                         <label for="priceTo" class="form-label">Price To ($)</label>
-                        <input type="number" class="form-control" id="priceTo" name="PriceTo" step="100">
+                        <input type="number" class="form-control" id="priceTo" name="PriceTo" step="100" value="@ViewBag.CurrentPriceTo">
                     </div>
                     <div class="col-md-4">
                         <label for="fuelType" class="form-label">Fuel Type</label>
@@ -141,17 +152,32 @@
                             <option value="">-- Select --</option>
                             @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
                             {
-                                <option value="@fuelType.ToString()">@fuelType.ToString()</option>
+                                <option value="@fuelType.ToString()" @(ViewBag.CurrentFuelType != null && ViewBag.CurrentFuelType.ToString() == fuelType.ToString() ? "selected" : "")>@fuelType.ToString()</option>
                             }
                         </select>
                     </div>
+                    <div class="col-md-4">
+                        <label for="transmissionType" class="form-label">Transmission Type</label>
+                        <select class="form-control" id="transmissionType" name="TransmissionType">
+                            <option value="">-- Select --</option>
+                            @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
+                            {
+                                <option value="@transmissionType.ToString()" @(ViewBag.CurrentTransmissionType != null && ViewBag.CurrentTransmissionType.ToString() == transmissionType.ToString() ? "selected" : "")>@transmissionType.ToString()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="vinCode" class="form-label">VIN Code</label>
+                        <input type="text" class="form-control" id="vinCode" name="VinCode" placeholder="Enter VIN Code" value="@ViewBag.CurrentVinCode">
+                    </div>
+
                     <div class="col-md-2">
                         <label for="engineFrom" class="form-label">Engine From (L)</label>
-                        <input type="number" step="0.1" class="form-control" id="engineFrom" name="EngineFrom">
+                        <input type="number" step="0.1" class="form-control" id="engineFrom" name="EngineFrom" placeholder="e.g. 2.0" value="@ViewBag.CurrentEngineFrom">
                     </div>
                     <div class="col-md-2">
                         <label for="engineTo" class="form-label">Engine To (L)</label>
-                        <input type="number" step="0.1" class="form-control" id="engineTo" name="EngineTo">
+                        <input type="number" step="0.1" class="form-control" id="engineTo" name="EngineTo" placeholder="e.g. 3.5" value="@ViewBag.CurrentEngineTo">
                     </div>
                     <div class="col-12">
                         <button type="submit" class="btn btn-custom-dark-blue">Search</button>
@@ -238,12 +264,12 @@
                                     @if (Session["AdminId"] != null)
                                     {
                                         <div class="d-flex align-items-center ms-auto">
-                                            <i class="bi bi-pencil action-icon-button text-info ms-2 edit-vehicle-btn" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()" title="Edit Vehicle"></i>
+                                            <i class="bi bi-pencil action-icon-button text-info ms-2 edit-btn" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()" title="Edit Vehicle"></i>
                                             <i class="bi bi-tag-fill action-icon-button text-warning ms-2 mark-as-sold-btn" data-vehicle-id="@vehicle.Id" title="Mark as Sold"></i>
                                             <i class="bi bi-trash-fill action-icon-button text-danger ms-2 delete-vehicle-btn" data-vehicle-id="@vehicle.Id" title="Delete Vehicle"></i>
                                         </div>
                                     }
-                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -286,26 +312,50 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        $(document).ready(function () {
-            // Click handler for the edit icon (redirect to edit page)
-            $(".edit-vehicle-btn").on("click", function (e) {
-                e.stopPropagation();
+               $(document).ready(function () {
+            $(".vehicle-detail-link").on("click", function (e) {
+                e.preventDefault();
                 var vehicleId = $(this).data("vehicle-id");
                 var vehicleType = $(this).data("vehicle-type");
 
                 var actionName = "";
                 if (vehicleType === "Car") {
-                    actionName = "EditCarDetails";
+                    actionName = "CarDetails";
                 } else if (vehicleType === "Motorcycle") {
-                    actionName = "EditMotorcycleDetails";
+                    actionName = "MotorcycleDetails";
                 }
 
                 if (actionName) {
-                    window.location.href = "@Url.Action("ActionNamePlaceholder", "Admin")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+                    window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
                 } else {
                     console.error("Unknown vehicle type:", vehicleType);
                 }
             });
+
+            $(document).ready(function () {
+    $(".edit-btn").on("click", function (e) {
+        e.preventDefault();
+
+        var vehicleId = $(this).data("vehicle-id");
+        var vehicleType = $(this).data("vehicle-type");
+
+        var actionName = "";
+        if (vehicleType === "Car") {
+            actionName = "EditCarDetails";
+        } else if (vehicleType === "Motorcycle") {
+            actionName = "EditMotorcycleDetails";
+        }
+
+        if (actionName) {
+            var url = "@Url.Action("ActionNamePlaceholder", "Admin")"
+                .replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+            window.location.href = url;
+        } else {
+            console.error("Unknown vehicle type:", vehicleType);
+        }
+    });
+});
+
 
             // Function to open the generic confirmation modal
             function openConfirmationModal(vehicleId, actionType, modalTitle, modalMessage, confirmButtonText, showSellingNote, defaultSellingNote = '') {
