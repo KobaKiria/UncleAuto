@@ -92,10 +92,26 @@
             background-color: rgba(0,0,0,0.1);
         }
     .search-input-group .input-group-text {
-        background-color: white; /* Match input background */
-        border-left: none; /* Remove left border */
-        border-color: #ced4da; /* Match input border color */
-        color: #6c757d; /* Muted icon color */
+        background-color: white; 
+        border-left: none; 
+        border-color: #ced4da; 
+        color: #6c757d; 
+    }
+
+    #searchKeyword::placeholder {
+        font-family: Arial, sans-serif;
+        color: #6c757d;
+    }
+
+    /* ზედა search input და ქვედა ფილტრებს შორის ნაკლები დაშორება */
+    form.mt-2 {
+        margin-top: 0.5rem !important;
+    }
+
+    .search-wrapper {
+        max-width: 300px; /* ან 250px */
+        margin-left: auto;
+        margin-right: auto;
     }
 </style>
 <main>
@@ -103,7 +119,7 @@
         <div class="border rounded p-4 shadow" style="background-color: #E0E6EE !important; border-color: #CCD4DD;">
             <section class="row" aria-labelledby="searchTitle">
                 <h1 id="searchTitle">Search Vehicles</h1>
-                <div class="d-flex justify-content-center mb-4">
+                <div class="d-flex justify-content-center mb-3">
                     <div class="text-center">
                         <label class="form-label fw-bold d-block mb-2">Select Vehicle Type:</label>
                         <div class="btn-group" role="group" aria-label="Vehicle Type">
@@ -115,13 +131,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-12 mb-3">
-                    <div class="col-12 mb-3 d-flex justify-content-center">
-                        <input type="text" class="form-control" id="searchKeyword" name="SearchKeyword" placeholder="Enter search keyword" value="@ViewBag.CurrentSearchKeyword">
-                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+
+                <div class="col-12 mb-2 text-center">
+                    <div class="search-wrapper d-inline-block" style="width: 300px;">
+                        <input type="text" class="form-control ps-5" id="searchKeyword" name="SearchKeyword" placeholder="🔍 Enter search keyword" value="@ViewBag.CurrentSearchKeyword">
                     </div>
                 </div>
-                <form class="row g-3" method="get" action="/Home/Index">
+
+                <form class="row g-3 mt-2" method="get" action="/Home/Index">
                     <div class="col-md-4">
                         <label for="make" class="form-label">Make</label>
                         <input type="text" class="form-control" id="make" name="Make" placeholder="e.g. Toyota" value="@ViewBag.CurrentMake">
@@ -146,7 +163,7 @@
                         <label for="priceTo" class="form-label">Price To ($)</label>
                         <input type="number" class="form-control" id="priceTo" name="PriceTo" step="100" value="@ViewBag.CurrentPriceTo">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4 fuel-type-group">
                         <label for="fuelType" class="form-label">Fuel Type</label>
                         <select class="form-control" id="fuelType" name="FuelType">
                             <option value="">-- Select --</option>
@@ -172,11 +189,11 @@
                     </div>
 
                     <div class="col-md-2">
-                        <label for="engineFrom" class="form-label">Engine From (L)</label>
+                        <label for="engineFrom" class="form-label" id="engineFromLabel">Engine From (L)</label>
                         <input type="number" step="0.1" class="form-control" id="engineFrom" name="EngineFrom" placeholder="e.g. 2.0" value="@ViewBag.CurrentEngineFrom">
                     </div>
                     <div class="col-md-2">
-                        <label for="engineTo" class="form-label">Engine To (L)</label>
+                        <label for="engineTo" class="form-label" id="engineToLabel">Engine To (L)</label>
                         <input type="number" step="0.1" class="form-control" id="engineTo" name="EngineTo" placeholder="e.g. 3.5" value="@ViewBag.CurrentEngineTo">
                     </div>
                     <div class="col-12">
@@ -460,6 +477,29 @@
                 const currentSortOrder = urlParams.get('sortOrder') || 'date_desc';
                 sortOptions.value = currentSortOrder;
             }
+               });
+
+        document.getElementById("carOption").addEventListener("change", function () {
+            if (this.checked) {
+                document.querySelector(".fuel-type-group").style.display = "block";
+                document.getElementById("engineFromLabel").innerText = "Engine From (L)";
+                document.getElementById("engineToLabel").innerText = "Engine To (L)";
+                document.getElementById("engineFrom").step = "0.1";
+                document.getElementById("engineTo").step = "0.1";
+                document.getElementById("engineFrom").placeholder = "e.g. 2.0";
+                document.getElementById("engineTo").placeholder = "e.g. 3.5";
+            }
+        });
+        document.getElementById("motorcycleOption").addEventListener("change", function () {
+            if (this.checked) {
+                document.querySelector(".fuel-type-group").style.display = "none";
+                document.getElementById("engineFromLabel").innerText = "Engine From (CC)";
+                document.getElementById("engineToLabel").innerText = "Engine To (CC)";
+                document.getElementById("engineFrom").step = "1";
+                document.getElementById("engineTo").step = "1";
+                document.getElementById("engineFrom").placeholder = "e.g. 300";
+                document.getElementById("engineTo").placeholder = "e.g. 600";
+            }
         });
     </script>
 }
@@ -486,4 +526,6 @@
             return addedTime.ToString("yyyy-MM-dd");
         }
     }
+
+
 }
