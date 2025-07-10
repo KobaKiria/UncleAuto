@@ -467,5 +467,24 @@ namespace UncleAuto.Repository
                 return false;
             }
         }
+
+
+        public List<Vehicle> GetFilteredVehicles(int? vehicleType, string searchKeyword)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var parameters = new DynamicParameters();
+                parameters.Add("@VehicleType", vehicleType);
+                parameters.Add("@SearchKeyword", searchKeyword);
+
+                var vehicles = connection.Query<Vehicle>(
+                    "GetFilteredVehicles",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                ).ToList();
+
+                return vehicles;
+            }
+        }
     }
 }

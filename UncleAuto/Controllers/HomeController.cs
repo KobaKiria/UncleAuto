@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Web.Mvc;
 using UncleAuto.Fileter;
 using UncleAuto.Models;
@@ -17,9 +18,9 @@ namespace UncleAuto.Controllers
         }
         public ActionResult Index()
         {
-
-            List<Vehicle> activeVehicles = _vehicleRepository.GetActiveVehicles();
-            return View(activeVehicles);
+            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(null, null);
+            //List<Vehicle> activeVehicles = _vehicleRepository.GetActiveVehicles();
+            return View(filteredVehicles);
         }
 
         public ActionResult About()
@@ -40,7 +41,47 @@ namespace UncleAuto.Controllers
             List<Vehicle> SoldVehicles = _vehicleRepository.GetSoldVehicles();
             return View(SoldVehicles);
         }
+        [HttpPost]
+        public ActionResult FilterVehicles(int? vehicleType, string searchKeyword)
+        {
+            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(vehicleType, searchKeyword);
+            return PartialView("_VehicleListPartial", filteredVehicles);
+        }
+        //   public ActionResult FilterVehicles(
+        //string vehicleType,
+        //string make,
+        //string model,
+        //int? yearFrom,
+        //int? yearTo,
+        //decimal? priceFrom,
+        //decimal? priceTo,
+        //string fuelType,
+        //string transmissionType,
+        //string vinCode,
+        //decimal? engineFrom,
+        //decimal? engineTo,
+        //string searchKeyword,
+        //string sortOrder = "date_desc",
+        //int page = 1,
+        //int pageSize = 10)
+        //   {
+        //       var vehicles = _vehicleRepository.SearchVehicles(
+        //           vehicleType, make, model, yearFrom, yearTo,
+        //           priceFrom, priceTo, fuelType, transmissionType,
+        //           vinCode, engineFrom, engineTo, searchKeyword,
+        //           sortOrder);
 
-       
+        //       var paginated = vehicles
+        //           .Skip((page - 1) * pageSize)
+        //           .Take(pageSize)
+        //           .ToList();
+
+        //       ViewBag.CurrentPage = page;
+        //       ViewBag.TotalPages = (int)Math.Ceiling((double)vehicles.Count / pageSize);
+
+        //       return PartialView("_VehicleListPartial", paginated);
+        //   }
+
+
     }
 }

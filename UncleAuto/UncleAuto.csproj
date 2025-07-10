@@ -199,6 +199,7 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helpers\PasswordHelper.cs" />
+    <Compile Include="Helpers\TimeHelper.cs" />
     <Compile Include="Mapper\ForumMap.cs" />
     <Compile Include="Models\Admin.cs" />
     <Compile Include="Models\CarMake.cs" />
@@ -283,6 +284,7 @@
     <Content Include="Views\Home\GetSoldVehicles.cshtml" />
     <Content Include="Views\Admin\EditCarDetails.cshtml" />
     <Content Include="Views\Admin\EditMotorcycleDetails.cshtml" />
+    <Content Include="Views\Home\_VehicleListPartial.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
