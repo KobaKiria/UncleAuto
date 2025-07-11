@@ -141,11 +141,16 @@
                 <form class="row g-3 mt-2" method="get" action="/Home/Index">
                     <div class="col-md-4">
                         <label for="make" class="form-label">Make</label>
-                        <input type="text" class="form-control" id="make" name="Make" placeholder="e.g. Toyota" value="@ViewBag.CurrentMake">
+                        <select class="form-select" id="make" name="Make">
+                            <option value="">-- Select Make --</option>
+                        </select>
                     </div>
                     <div class="col-md-4">
                         <label for="model" class="form-label">Model</label>
-                        <input type="text" class="form-control" id="model" name="Model" placeholder="e.g. Corolla" value="@ViewBag.CurrentModel">
+                        <select class="form-select" id="model" name="Model" disabled>
+                            <option value="">-- Select Model --</option>
+                            <!-- JS-ით დაემატება -->
+                        </select>
                     </div>
                     <div class="col-md-2">
                         <label for="yearFrom" class="form-label">Year (From)</label>
@@ -296,7 +301,58 @@
         }
     });
 });
+        function loadMakes() {
+            const vehicleType = $("input[name='VehicleType']:checked").val();
+            const makeDropdown = $("#make");
+            const modelDropdown = $("#model");
 
+            makeDropdown.prop("disabled", true);
+            modelDropdown.prop("disabled", true).html('<option value="">-- Select Model --</option>');
+
+            const url = vehicleType === "Car" ? "/Admin/GetCarMakes" : "/Admin/GetMotorcycleMakes";
+
+            $.get(url, function (makes) {
+                makeDropdown.html('<option value="">-- Select Make --</option>');
+                makes.forEach(m => {
+                    makeDropdown.append(`<option value="${m.MakeName}">${m.MakeName}</option>`);
+                });
+                makeDropdown.prop("disabled", false);
+            });
+        }
+
+        function loadModels(makeName) {
+            const vehicleType = $("input[name='VehicleType']:checked").val();
+            const modelDropdown = $("#model");
+            const url = vehicleType === "Car" ? "/Admin/GetCarModels" : "/Admin/GetMotorcycleModels";
+
+            modelDropdown.prop("disabled", true).html('<option value="">-- Select Model --</option>');
+
+            if (!makeName) return;
+
+            $.get(url, { makeName: makeName }, function (models) {
+                models.forEach(m => {
+                    modelDropdown.append(`<option value="${m.ModelName}">${m.ModelName}</option>`);
+                });
+                modelDropdown.prop("disabled", false);
+            });
+        }
+        $("input[name='VehicleType']").on("change", function () {
+            $("#make").html('<option value="">-- Select Make --</option>').prop("disabled", true);
+            $("#model").html('<option value="">-- Select Model --</option>').prop("disabled", true);
+            loadMakes();
+        });
+
+        // When Make changes
+        $("#make").on("change", function () {
+            const selectedMake = $(this).val();
+            loadModels(selectedMake);
+        });
+        loadMakes();
+
+        const selectedMake = $("#make").data("selected"); // შეიძლება ViewBag-ით გამოაგზავნო
+        if (selectedMake) {
+            loadModels(selectedMake);
+        }
 
             // Function to open the generic confirmation modal
             function openConfirmationModal(vehicleId, actionType, modalTitle, modalMessage, confirmButtonText, showSellingNote, defaultSellingNote = '') {
