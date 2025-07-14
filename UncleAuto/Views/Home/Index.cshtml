@@ -349,7 +349,7 @@
         });
         loadMakes();
 
-        const selectedMake = $("#make").data("selected"); // შეიძლება ViewBag-ით გამოაგზავნო
+        const selectedMake = $("#make").data("selected"); 
         if (selectedMake) {
             loadModels(selectedMake);
         }
@@ -480,20 +480,28 @@
                 document.getElementById("engineTo").placeholder = "e.g. 600";
             }
         });
-
         function loadVehicles(page = 1) {
             const data = {
                 VehicleType: $("input[name='VehicleType']:checked").val(),
                 SearchKeyword: $("#searchKeyword").val(),
-                Page: page
+                Make: $("#make").val(),
+                Model: $("#model").val(),
+                YearFrom: $("#yearFrom").val(),
+                YearTo: $("#yearTo").val(),
+                PriceFrom: $("#priceFrom").val(),
+                PriceTo: $("#priceTo").val(),
+                FuelType: $("#fuelType").val(),
+                TransmissionType: $("#transmissionType").val(),
+                vinCode: $("#vinCode").val(),
+                Page: page 
             };
+
 
             $.post("/Home/FilterVehicles", data, function (html) {
                 $("#vehiclesList").html(html);
             });
         }
 
-        // submit ღილაკზე
         $("form").on("submit", function (e) {
             e.preventDefault();
             loadVehicles(1);

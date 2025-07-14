@@ -18,7 +18,7 @@ namespace UncleAuto.Controllers
         }
         public ActionResult Index()
         {
-            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(null, null);
+            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(null, null, null, null, null, null, null, null, null, null, null);
             //List<Vehicle> activeVehicles = _vehicleRepository.GetActiveVehicles();
             return View(filteredVehicles);
         }
@@ -42,9 +42,9 @@ namespace UncleAuto.Controllers
             return View(SoldVehicles);
         }
         [HttpPost]
-        public ActionResult FilterVehicles(int? vehicleType, string searchKeyword)
+        public ActionResult FilterVehicles(string vehicleType, string searchKeyword, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode)
         {
-            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(vehicleType, searchKeyword);
+            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(vehicleType, searchKeyword, make, model, yearFrom, yearTo, priceFrom, priceTo, transmissionType, fuelType, vinCode);
             return PartialView("_VehicleListPartial", filteredVehicles);
         }
         //   public ActionResult FilterVehicles(
