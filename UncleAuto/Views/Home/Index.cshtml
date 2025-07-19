@@ -258,7 +258,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
           $(document).ready(function () {
-            $(".vehicle-detail-link").on("click", function (e) {
+              $("#vehiclesList").on("click", ".vehicle-detail-link", function (e) {
                 e.preventDefault();
                 var vehicleId = $(this).data("vehicle-id");
                 var vehicleType = $(this).data("vehicle-type");
@@ -279,7 +279,7 @@
             });
           });
             $(document).ready(function () {
-    $(".edit-btn").on("click", function (e) {
+     $("#vehiclesList").on("click", ".edit-btn", function (e) {
         e.preventDefault();
 
         var vehicleId = $(this).data("vehicle-id");
@@ -374,7 +374,7 @@
             }
 
             // Click handler for the delete icon
-            $(".delete-vehicle-btn").on("click", function (e) {
+        $("#vehiclesList").on("click", ".delete-vehicle-btn", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
                 openConfirmationModal(
@@ -388,7 +388,7 @@
             });
 
             // Click handler for the "Mark as Sold" icon
-            $(".mark-as-sold-btn").on("click", function (e) {
+        $("#vehiclesList").on("click", ".mark-as-sold-btn", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
                 openConfirmationModal(
