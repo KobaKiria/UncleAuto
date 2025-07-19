@@ -132,12 +132,6 @@
                     </div>
                 </div>
 
-                <div class="col-12 mb-2 text-center">
-                    <div class="search-wrapper d-inline-block" style="width: 300px;">
-                        <input type="text" class="form-control ps-5" id="searchKeyword" name="SearchKeyword" placeholder="🔍 Enter search keyword" value="@ViewBag.CurrentSearchKeyword">
-                    </div>
-                </div>
-
                 <form class="row g-3 mt-2" method="get" action="/Home/Index">
                     <div class="col-md-4">
                         <label for="make" class="form-label">Make</label>
@@ -479,7 +473,6 @@
             const vehicleType = $("input[name='VehicleType']:checked").val(); 
             const data = {
                 VehicleType: vehicleType,
-                SearchKeyword: $("#searchKeyword").val(),
                 Make: $("#make").val(),
                 Model: $("#model").val(),
                 YearFrom: $("#yearFrom").val(),

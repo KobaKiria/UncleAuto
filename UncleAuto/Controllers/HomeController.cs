@@ -18,11 +18,10 @@ namespace UncleAuto.Controllers
         }
         public ActionResult Index()
         {
-            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(null, null, null, null, null, null, null, null, null, null, null, null, null);
+            var filteredVehicles = _vehicleRepository.GetFilteredVehicles( null, null, null, null, null, null, null, null, null, null, null, null);
             //List<Vehicle> activeVehicles = _vehicleRepository.GetActiveVehicles();
             return View(filteredVehicles);
         }
-
         public ActionResult About()
         {
             ViewBag.Message = "Your application description page.";
@@ -42,9 +41,9 @@ namespace UncleAuto.Controllers
             return View(SoldVehicles);
         }
         [HttpPost]
-        public ActionResult FilterVehicles(string vehicleType, string searchKeyword, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode,  int? motorcycleEngineFrom, int? motorcycleEngineTo)
+        public ActionResult FilterVehicles(string vehicleType, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode,  int? motorcycleEngineFrom, int? motorcycleEngineTo)
         {
-            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(vehicleType, searchKeyword, make, model, yearFrom, yearTo, priceFrom, priceTo, transmissionType, fuelType, vinCode, motorcycleEngineFrom,  motorcycleEngineTo);
+            var filteredVehicles = _vehicleRepository.GetFilteredVehicles(vehicleType,  make, model, yearFrom, yearTo, priceFrom, priceTo, transmissionType, fuelType, vinCode, motorcycleEngineFrom,  motorcycleEngineTo);
             return PartialView("_VehicleListPartial", filteredVehicles);
         }
         //   public ActionResult FilterVehicles(
