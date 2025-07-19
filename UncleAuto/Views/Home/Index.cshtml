@@ -149,7 +149,6 @@
                         <label for="model" class="form-label">Model</label>
                         <select class="form-select" id="model" name="Model" disabled>
                             <option value="">-- Select Model --</option>
-                            <!-- JS-ით დაემატება -->
                         </select>
                     </div>
                     <div class="col-md-2">
@@ -193,13 +192,13 @@
                         <input type="text" class="form-control" id="vinCode" name="VinCode" placeholder="Enter VIN Code" value="@ViewBag.CurrentVinCode">
                     </div>
 
-                    <div class="col-md-2">
-                        <label for="engineFrom" class="form-label" id="engineFromLabel">Engine From (L)</label>
-                        <input type="number" step="0.1" class="form-control" id="engineFrom" name="EngineFrom" placeholder="e.g. 2.0" value="@ViewBag.CurrentEngineFrom">
+                    <div class="col-md-2 motorcycle-engine-fields" style="display: none;">
+                        <label for="motorcycleEngineFrom" class="form-label">Engine From (CC)</label>
+                        <input type="number" step="50" class="form-control" id="motorcycleEngineFrom" name="MotorcycleEngineFrom" placeholder="e.g. 300" value="@ViewBag.CurrentMotorcycleEngineFrom">
                     </div>
-                    <div class="col-md-2">
-                        <label for="engineTo" class="form-label" id="engineToLabel">Engine To (L)</label>
-                        <input type="number" step="0.1" class="form-control" id="engineTo" name="EngineTo" placeholder="e.g. 3.5" value="@ViewBag.CurrentEngineTo">
+                    <div class="col-md-2 motorcycle-engine-fields" style="display: none;">
+                        <label for="motorcycleEngineTo" class="form-label">Engine To (CC)</label>
+                        <input type="number" step="50" class="form-control" id="motorcycleEngineTo" name="MotorcycleEngineTo" placeholder="e.g. 600" value="@ViewBag.CurrentMotorcycleEngineTo">
                     </div>
                     <div class="col-12">
                         <button type="submit" class="btn btn-custom-dark-blue">Search</button>
@@ -458,31 +457,28 @@
                 sortOptions.value = currentSortOrder;
             }
 
-        document.getElementById("carOption").addEventListener("change", function () {
-            if (this.checked) {
-                document.querySelector(".fuel-type-group").style.display = "block";
-                document.getElementById("engineFromLabel").innerText = "Engine From (L)";
-                document.getElementById("engineToLabel").innerText = "Engine To (L)";
-                document.getElementById("engineFrom").step = "0.1";
-                document.getElementById("engineTo").step = "0.1";
-                document.getElementById("engineFrom").placeholder = "e.g. 2.0";
-                document.getElementById("engineTo").placeholder = "e.g. 3.5";
+
+        function toggleEngineFields() {
+            if (document.getElementById("carOption").checked) {
+                document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "block");
+                document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "none");
+                document.querySelector(".fuel-type-group").style.display = "block"; 
+            } else if (document.getElementById("motorcycleOption").checked) {
+                document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "none");
+                document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "block");
+                document.querySelector(".fuel-type-group").style.display = "none"; 
             }
-        });
-        document.getElementById("motorcycleOption").addEventListener("change", function () {
-            if (this.checked) {
-                document.querySelector(".fuel-type-group").style.display = "none";
-                document.getElementById("engineFromLabel").innerText = "Engine From (CC)";
-                document.getElementById("engineToLabel").innerText = "Engine To (CC)";
-                document.getElementById("engineFrom").step = "1";
-                document.getElementById("engineTo").step = "1";
-                document.getElementById("engineFrom").placeholder = "e.g. 300";
-                document.getElementById("engineTo").placeholder = "e.g. 600";
-            }
-        });
+        }
+
+        toggleEngineFields();
+
+        document.getElementById("carOption").addEventListener("change", toggleEngineFields);
+        document.getElementById("motorcycleOption").addEventListener("change", toggleEngineFields);
+
         function loadVehicles(page = 1) {
+            const vehicleType = $("input[name='VehicleType']:checked").val(); 
             const data = {
-                VehicleType: $("input[name='VehicleType']:checked").val(),
+                VehicleType: vehicleType,
                 SearchKeyword: $("#searchKeyword").val(),
                 Make: $("#make").val(),
                 Model: $("#model").val(),
@@ -493,12 +489,19 @@
                 FuelType: $("#fuelType").val(),
                 TransmissionType: $("#transmissionType").val(),
                 vinCode: $("#vinCode").val(),
-                Page: page 
+                MotorcycleEngineFrom: $("#motorcycleEngineFrom").val(),   
+                MotorcycleEngineTo: $("#motorcycleEngineTo").val(),   
+                Page: page
             };
-
+            console.log({
+                EngineFrom: $("#carEngineFrom").val(),
+                EngineTo: $("#carEngineTo").val()
+            });
+            
 
             $.post("/Home/FilterVehicles", data, function (html) {
                 $("#vehiclesList").html(html);
+                toggleEngineFields();
             });
         }
 

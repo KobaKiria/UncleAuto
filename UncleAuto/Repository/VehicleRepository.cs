@@ -469,7 +469,7 @@ namespace UncleAuto.Repository
         }
 
 
-        public List<Vehicle> GetFilteredVehicles(string vehicleType, string searchKeyword, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode)
+        public List<Vehicle> GetFilteredVehicles(string vehicleType, string searchKeyword, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode, int? motorcycleEngineFrom, int? motorcycleEngineTo)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
@@ -486,6 +486,10 @@ namespace UncleAuto.Repository
                     parameters.Add("FuelType", fuelType);
                     parameters.Add("TransmissionType", transmissionType);
                     parameters.Add("VinCode", vinCode);
+                    //parameters.Add("CarEngineFrom", carEngineFrom);
+                    //parameters.Add("CarEngineTo", carEngineTo);
+                    parameters.Add("MotorcycleEngineFrom", motorcycleEngineFrom);
+                    parameters.Add("MotorcycleEngineTo", motorcycleEngineTo);
 
                     var vehicles = connection.Query<Vehicle>(
                         "GetFilteredVehicles",
