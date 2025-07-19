@@ -106,3 +106,34 @@
     @RenderSection("scripts", required: false)
 </body>
 </html>
+
+<style>
+    :root {
+        --bs-primary: #1A2A3A;
+        --bs-primary-rgb: 26, 42, 58; /* RGB მნიშვნელობები #1A2A3A-ისთვის */
+    }
+
+    /* თუ Bootstrap 4-ს ან უფრო ძველს იყენებთ, ან უბრალოდ კლასების გადაწერა გსურთ */
+    .btn-primary {
+        background-color: #1A2A3A !important;
+        border-color: #1A2A3A !important;
+    }
+
+    .btn-outline-primary {
+        color: #1A2A3A !important;
+        border-color: #1A2A3A !important;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: #1A2A3A !important;
+            color: white !important;
+        }
+
+    .bg-primary {
+        background-color: #1A2A3A !important;
+    }
+
+    .text-primary {
+        color: #1A2A3A !important;
+    }
+</style>
