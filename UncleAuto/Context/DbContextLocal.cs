@@ -8,6 +8,7 @@
 /// See more at: https://github.com/dn32/Fluent.Infrastructure/wiki
 ////-----------------------------------------------------------------------
 
+using System.Configuration;
 using System.Data.Entity;
 using Fluent.Infrastructure.FluentDBContext;
 using UncleAuto.Models;
@@ -16,7 +17,8 @@ namespace UncleAuto.DataBase
 {
     public class DbContextLocal : DBContext
     {
-        public DbContextLocal() : base(@"Data Source=.\SQLEXPRESS;Initial Catalog=UncleAuto; Integrated Security = true;") { }
+        public DbContextLocal()
+           : base(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString) { }
 
         public DbSet<Forum> Forum { get; set; }
     }
