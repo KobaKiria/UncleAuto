@@ -504,5 +504,24 @@ namespace UncleAuto.Repository
                 }            
             }
         }
+
+        public void AddViewCount(int vehicleId)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+
+                    var m = new DynamicParameters();
+                    m.Add("VehicleId", vehicleId);
+
+                    connection.Execute("AddViewCount", m, commandType: CommandType.StoredProcedure);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
     }
 }
