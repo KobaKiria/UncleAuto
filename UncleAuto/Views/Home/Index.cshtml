@@ -1,4 +1,4 @@
-﻿@model List<UncleAuto.Models.Vehicle>
+﻿@model UncleAuto.Models.PagedVehiclesResult
 
 @{
     ViewBag.Title = "Home Page";
@@ -91,11 +91,12 @@
         .action-icon-button:hover {
             background-color: rgba(0,0,0,0.1);
         }
+
     .search-input-group .input-group-text {
-        background-color: white; 
-        border-left: none; 
-        border-color: #ced4da; 
-        color: #6c757d; 
+        background-color: white;
+        border-left: none;
+        border-color: #ced4da;
+        color: #6c757d;
     }
 
     #searchKeyword::placeholder {
@@ -342,7 +343,7 @@
         });
         loadMakes();
 
-        const selectedMake = $("#make").data("selected"); 
+        const selectedMake = $("#make").data("selected");
         if (selectedMake) {
             loadModels(selectedMake);
         }
@@ -456,11 +457,11 @@
             if (document.getElementById("carOption").checked) {
                 document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "block");
                 document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "none");
-                document.querySelector(".fuel-type-group").style.display = "block"; 
+                document.querySelector(".fuel-type-group").style.display = "block";
             } else if (document.getElementById("motorcycleOption").checked) {
                 document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "none");
                 document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "block");
-                document.querySelector(".fuel-type-group").style.display = "none"; 
+                document.querySelector(".fuel-type-group").style.display = "none";
             }
         }
 
@@ -469,8 +470,16 @@
         document.getElementById("carOption").addEventListener("change", toggleEngineFields);
         document.getElementById("motorcycleOption").addEventListener("change", toggleEngineFields);
 
+        let isSearchTriggered = false;
+
+        $("form").on("submit", function (e) {
+            e.preventDefault();
+            isSearchTriggered = true;
+            loadVehicles(1);
+        });
+
         function loadVehicles(page = 1) {
-            const vehicleType = $("input[name='VehicleType']:checked").val(); 
+            const vehicleType = isSearchTriggered ? $("input[name='VehicleType']:checked").val() : null;
             const data = {
                 VehicleType: vehicleType,
                 Make: $("#make").val(),
@@ -482,15 +491,15 @@
                 FuelType: $("#fuelType").val(),
                 TransmissionType: $("#transmissionType").val(),
                 vinCode: $("#vinCode").val(),
-                MotorcycleEngineFrom: $("#motorcycleEngineFrom").val(),   
-                MotorcycleEngineTo: $("#motorcycleEngineTo").val(),   
-                Page: page
+                MotorcycleEngineFrom: $("#motorcycleEngineFrom").val(),
+                MotorcycleEngineTo: $("#motorcycleEngineTo").val(),
+                page: page
             };
             console.log({
                 EngineFrom: $("#carEngineFrom").val(),
                 EngineTo: $("#carEngineTo").val()
             });
-            
+
 
             $.post("/Home/FilterVehicles", data, function (html) {
                 $("#vehiclesList").html(html);

@@ -469,11 +469,52 @@ namespace UncleAuto.Repository
         }
 
 
-        public List<Vehicle> GetFilteredVehicles(string vehicleType, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode, int? motorcycleEngineFrom, int? motorcycleEngineTo)
+        //public List<Vehicle> GetFilteredVehicles(string vehicleType, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode, int? motorcycleEngineFrom, int? motorcycleEngineTo)
+        //{
+        //    using (var connection = new SqlConnection(_connectionString))
+        //    {
+        //        try {
+        //            var parameters = new DynamicParameters();
+        //            parameters.Add("VehicleType", vehicleType);
+        //            parameters.Add("Make", make);
+        //            parameters.Add("Model", model);
+        //            parameters.Add("YearFrom", yearFrom);
+        //            parameters.Add("YearTo", yearTo);
+        //            parameters.Add("PriceFrom", priceFrom);
+        //            parameters.Add("PriceTo", priceTo);
+        //            parameters.Add("FuelType", fuelType);
+        //            parameters.Add("TransmissionType", transmissionType);
+        //            parameters.Add("VinCode", vinCode);
+        //            parameters.Add("MotorcycleEngineFrom", motorcycleEngineFrom);
+        //            parameters.Add("MotorcycleEngineTo", motorcycleEngineTo);
+
+        //            var vehicles = connection.Query<Vehicle>(
+        //                "GetFilteredVehicles",
+        //                parameters,
+        //                commandType: CommandType.StoredProcedure
+        //            ).ToList();
+
+        //            return vehicles;
+        //        } 
+        //        catch (Exception ex)
+        //        {
+        //            throw new Exception(ex.Message);
+        //        }            
+        //    }
+        //}
+
+        public PagedVehiclesResult GetFilteredVehiclesPaged(
+       string vehicleType, string make, string model,
+       int? yearFrom, int? yearTo,
+       decimal? priceFrom, decimal? priceTo,
+       string transmissionType, string fuelType,
+       string vinCode, int? motorcycleEngineFrom,
+       int? motorcycleEngineTo, int pageNumber, int pageSize)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
-                try {
+                try
+                {
                     var parameters = new DynamicParameters();
                     parameters.Add("VehicleType", vehicleType);
                     parameters.Add("Make", make);
@@ -485,25 +526,34 @@ namespace UncleAuto.Repository
                     parameters.Add("FuelType", fuelType);
                     parameters.Add("TransmissionType", transmissionType);
                     parameters.Add("VinCode", vinCode);
-                    //parameters.Add("CarEngineFrom", carEngineFrom);
-                    //parameters.Add("CarEngineTo", carEngineTo);
                     parameters.Add("MotorcycleEngineFrom", motorcycleEngineFrom);
                     parameters.Add("MotorcycleEngineTo", motorcycleEngineTo);
+                    parameters.Add("PageNumber", pageNumber);
+                    parameters.Add("PageSize", pageSize);
 
-                    var vehicles = connection.Query<Vehicle>(
-                        "GetFilteredVehicles",
-                        parameters,
-                        commandType: CommandType.StoredProcedure
-                    ).ToList();
+                    using (var multi = connection.QueryMultiple("GetFilteredVehicles", parameters, commandType: CommandType.StoredProcedure))
+                    {
+                        var totalCount = multi.ReadFirst<int>(); 
+                        var vehicles = multi.Read<Vehicle>().ToList(); 
 
-                    return vehicles;
-                } 
+                        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+
+                        return new PagedVehiclesResult
+                        {
+                            Vehicles = vehicles,
+                            TotalPages = totalPages,
+                            CurrentPage = pageNumber
+                        };
+                    }
+                }
                 catch (Exception ex)
                 {
                     throw new Exception(ex.Message);
-                }            
+                }
             }
         }
+
+
 
         public void AddViewCount(int vehicleId)
         {

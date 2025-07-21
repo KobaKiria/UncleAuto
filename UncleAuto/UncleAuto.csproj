@@ -215,6 +215,7 @@
     <Compile Include="Models\Forum.cs" />
     <Compile Include="Models\MotorcycleMake.cs" />
     <Compile Include="Models\MotorcycleModel.cs" />
+    <Compile Include="Models\PagedVehiclesResult.cs" />
     <Compile Include="Models\Vehicle.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repository\AdminRepository.cs" />
