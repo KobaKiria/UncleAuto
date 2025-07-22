@@ -219,7 +219,7 @@
     </div>
     <hr class="my-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div id="resultsHeader" class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Available Vehicles</h4>
 
         <div class="d-flex gap-2">
@@ -470,6 +470,10 @@
                 var pageNumber = $(this).data("page-number"); // გვერდის ნომრის წამოღება data-ატრიბუტიდან
                 isSearchTriggered = true; // დარწმუნდით, რომ ეს true-ზეა დაყენებული, რათა loadVehicles-მა სწორად გააგზავნოს VehicleType
                 loadVehicles(pageNumber); // მოთხოვნის გაგზავნა მოცემული გვერდის ნომრით
+
+                $("html, body").animate({
+                    scrollTop: $("#resultsHeader").offset().top
+                }, 50); 
             });
 
             // Sort functionality
@@ -540,7 +544,7 @@
                     sortOrder: $("#sortOptions").val(),
                     page: page
                 };
-
+                
 
                 $.post("/Home/FilterVehicles", data, function (html) {
                     $("#vehiclesList").html(html);
