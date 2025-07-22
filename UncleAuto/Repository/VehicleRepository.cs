@@ -22,21 +22,7 @@ namespace UncleAuto.Repository
             }
         }
 
-        public List<Vehicle> GetSoldVehicles()
-        {
-            try
-            {
-                using (IDbConnection connection = new SqlConnection(_connectionString))
-                {
-                    return connection.Query<Vehicle>("GetSoldVehicles", commandType: CommandType.StoredProcedure).ToList();
-                }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
-        }
+        
 
         public Vehicle GetCarById(int VehicleId)
         {
@@ -511,10 +497,11 @@ namespace UncleAuto.Repository
        string vinCode, int? motorcycleEngineFrom,
        int? motorcycleEngineTo, int pageNumber, int pageSize, string sortOrder)
         {
-            using (var connection = new SqlConnection(_connectionString))
+            try
             {
-                try
-                {
+                using (var connection = new SqlConnection(_connectionString))
+            {
+              
                     var parameters = new DynamicParameters();
                     parameters.Add("VehicleType", vehicleType);
                     parameters.Add("Make", make);
@@ -547,14 +534,45 @@ namespace UncleAuto.Repository
                         };
                     }
                 }
-                catch (Exception ex)
-                {
-                    throw new Exception(ex.Message);
-                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
             }
         }
 
+        public PagedVehiclesResult GetSoldVehicles(int pageNumber, int pageSize, string sortOrder)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
 
+                    var parameters = new DynamicParameters();
+                    parameters.Add("PageNumber", pageNumber);
+                    parameters.Add("PageSize", pageSize);
+                    parameters.Add("SortOrder", sortOrder);
+                    using (var multi = connection.QueryMultiple("GetSoldVehicles", parameters, commandType: CommandType.StoredProcedure))
+                    {
+                        var totalCount = multi.ReadFirst<int>();
+                        var vehicles = multi.Read<Vehicle>().ToList();
+
+                        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+                        return new PagedVehiclesResult
+                        {
+                            Vehicles = vehicles,
+                            TotalPages = totalPages,
+                            CurrentPage = pageNumber
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+
+        }
 
         public void AddViewCount(int vehicleId)
         {

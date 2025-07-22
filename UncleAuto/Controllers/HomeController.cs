@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Fluent.Infrastructure.FluentModel;
+using System;
 using System.Collections.Generic;
+using System.Drawing.Printing;
 using System.Web.Mvc;
 using UncleAuto.Fileter;
 using UncleAuto.Models;
@@ -16,18 +18,11 @@ namespace UncleAuto.Controllers
         {
             _vehicleRepository = new VehicleRepository();
         }
-        //public ActionResult Index()
-        //{
-        //    var filteredVehicles = _vehicleRepository.GetFilteredVehicles( null, null, null, null, null, null, null, null, null, null, null, null);
-        //    //List<Vehicle> activeVehicles = _vehicleRepository.GetActiveVehicles();
-        //    return View(filteredVehicles);
-        //}
 
         public ActionResult Index()
         {
             int pageSize = 10;
             int pageNumber = 1;
-            //int skip = (page - 1) * pageSize;
 
             var vehicles = _vehicleRepository.GetFilteredVehiclesPaged(
                 null, null, null, null, null, null, null, null, null, null, null, null,
@@ -52,10 +47,16 @@ namespace UncleAuto.Controllers
             return View();
         }
 
-        public ActionResult GetSoldVehicles()
+        public ActionResult GetSoldVehicles(string sortOrder, int page = 1)
         {
-            List<Vehicle> SoldVehicles = _vehicleRepository.GetSoldVehicles();
-            return View(SoldVehicles);
+            int pageSize = 10;
+
+            var result  = _vehicleRepository.GetSoldVehicles(page, pageSize, sortOrder);
+
+            ViewBag.TotalPages = result.TotalPages;
+            ViewBag.CurrentPage = page;
+
+            return View(result);
         }
         //[HttpPost]
         //public ActionResult FilterVehicles(string vehicleType, string make, string model, int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo, string transmissionType, string fuelType, string vinCode,  int? motorcycleEngineFrom, int? motorcycleEngineTo)
