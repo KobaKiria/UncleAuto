@@ -31,7 +31,7 @@ namespace UncleAuto.Controllers
 
             var vehicles = _vehicleRepository.GetFilteredVehiclesPaged(
                 null, null, null, null, null, null, null, null, null, null, null, null,
-                pageNumber, pageSize
+                pageNumber, pageSize, null
             );
 
             ViewBag.CurrentPage = pageNumber;
@@ -68,14 +68,14 @@ namespace UncleAuto.Controllers
         public ActionResult FilterVehicles(string vehicleType, string make, string model,
       int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo,
       string transmissionType, string fuelType, string vinCode,
-      int? motorcycleEngineFrom, int? motorcycleEngineTo, int page = 1)
+      int? motorcycleEngineFrom, int? motorcycleEngineTo, string sortOrder, int page = 1)
         {
             int pageSize = 10;
 
             var result = _vehicleRepository.GetFilteredVehiclesPaged(
                 vehicleType, make, model, yearFrom, yearTo, priceFrom, priceTo,
                 transmissionType, fuelType, vinCode, motorcycleEngineFrom,
-                motorcycleEngineTo, page, pageSize);
+                motorcycleEngineTo, page, pageSize, sortOrder);
 
             ViewBag.TotalPages = result.TotalPages;
             ViewBag.CurrentPage = page;

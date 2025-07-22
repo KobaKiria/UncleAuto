@@ -509,7 +509,7 @@ namespace UncleAuto.Repository
        decimal? priceFrom, decimal? priceTo,
        string transmissionType, string fuelType,
        string vinCode, int? motorcycleEngineFrom,
-       int? motorcycleEngineTo, int pageNumber, int pageSize)
+       int? motorcycleEngineTo, int pageNumber, int pageSize, string sortOrder)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
@@ -530,6 +530,7 @@ namespace UncleAuto.Repository
                     parameters.Add("MotorcycleEngineTo", motorcycleEngineTo);
                     parameters.Add("PageNumber", pageNumber);
                     parameters.Add("PageSize", pageSize);
+                    parameters.Add("SortOrder", sortOrder);
 
                     using (var multi = connection.QueryMultiple("GetFilteredVehicles", parameters, commandType: CommandType.StoredProcedure))
                     {

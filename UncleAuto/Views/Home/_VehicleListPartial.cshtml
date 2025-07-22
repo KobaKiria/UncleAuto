@@ -92,7 +92,7 @@
             @for (int i = 1; i <= Model.TotalPages; i++)
             {
                 <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
-                    <a class="page-link" href="#" onclick="loadVehicles(@i); return false;">@i</a>
+                    <a class="page-link" href="#" data-page-number="@i">@i</a>
                 </li>
             }
         </ul>

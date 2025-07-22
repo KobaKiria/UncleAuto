@@ -114,6 +114,19 @@
         margin-left: auto;
         margin-right: auto;
     }
+
+    /* Styles for dynamic search form */
+    .search-form-container {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease-out, opacity 0.5s ease-out;
+        opacity: 0;
+    }
+
+        .search-form-container.show {
+            max-height: 500px; /* Adjust based on content height */
+            opacity: 1;
+        }
 </style>
 <main>
     <div class="container my-4">
@@ -124,7 +137,7 @@
                     <div class="text-center">
                         <label class="form-label fw-bold d-block mb-2">Select Vehicle Type:</label>
                         <div class="btn-group" role="group" aria-label="Vehicle Type">
-                            <input type="radio" class="btn-check" name="VehicleType" id="carOption" value="Car" autocomplete="off" checked>
+                            <input type="radio" class="btn-check" name="VehicleType" id="carOption" value="Car" autocomplete="off">
                             <label class="btn btn-outline-custom-dark-blue" for="carOption">Car</label>
 
                             <input type="radio" class="btn-check" name="VehicleType" id="motorcycleOption" value="Motorcycle" autocomplete="off">
@@ -133,72 +146,74 @@
                     </div>
                 </div>
 
-                <form class="row g-3 mt-2" method="get" action="/Home/Index">
-                    <div class="col-md-4">
-                        <label for="make" class="form-label">Make</label>
-                        <select class="form-select" id="make" name="Make">
-                            <option value="">-- Select Make --</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="model" class="form-label">Model</label>
-                        <select class="form-select" id="model" name="Model" disabled>
-                            <option value="">-- Select Model --</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label for="yearFrom" class="form-label">Year (From)</label>
-                        <input type="number" class="form-control" id="yearFrom" name="YearFrom" min="1900" max="2099" value="@ViewBag.CurrentYearFrom">
-                    </div>
-                    <div class="col-md-2">
-                        <label for="yearTo" class="form-label">Year (To)</label>
-                        <input type="number" class="form-control" id="yearTo" name="YearTo" min="1900" max="2099" value="@ViewBag.CurrentYearTo">
-                    </div>
-                    <div class="col-md-2">
-                        <label for="priceFrom" class="form-label">Price From ($)</label>
-                        <input type="number" class="form-control" id="priceFrom" name="PriceFrom" step="100" value="@ViewBag.CurrentPriceFrom">
-                    </div>
-                    <div class="col-md-2">
-                        <label for="priceTo" class="form-label">Price To ($)</label>
-                        <input type="number" class="form-control" id="priceTo" name="PriceTo" step="100" value="@ViewBag.CurrentPriceTo">
-                    </div>
-                    <div class="col-md-4 fuel-type-group">
-                        <label for="fuelType" class="form-label">Fuel Type</label>
-                        <select class="form-control" id="fuelType" name="FuelType">
-                            <option value="">-- Select --</option>
-                            @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
-                            {
-                                <option value="@fuelType.ToString()" @(ViewBag.CurrentFuelType != null && ViewBag.CurrentFuelType.ToString() == fuelType.ToString() ? "selected" : "")>@fuelType.ToString()</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="transmissionType" class="form-label">Transmission Type</label>
-                        <select class="form-control" id="transmissionType" name="TransmissionType">
-                            <option value="">-- Select --</option>
-                            @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
-                            {
-                                <option value="@transmissionType.ToString()" @(ViewBag.CurrentTransmissionType != null && ViewBag.CurrentTransmissionType.ToString() == transmissionType.ToString() ? "selected" : "")>@transmissionType.ToString()</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="vinCode" class="form-label">VIN Code</label>
-                        <input type="text" class="form-control" id="vinCode" name="VinCode" placeholder="Enter VIN Code" value="@ViewBag.CurrentVinCode">
-                    </div>
+                <div id="searchFormContainer" class="search-form-container">
+                    <form id="searchForm" class="row g-3 mt-2" method="get" action="/Home/Index">
+                        <div class="col-md-4">
+                            <label for="make" class="form-label">Make</label>
+                            <select class="form-select" id="make" name="Make" disabled>
+                                <option value="">-- Select Make --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="model" class="form-label">Model</label>
+                            <select class="form-select" id="model" name="Model" disabled>
+                                <option value="">-- Select Model --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="yearFrom" class="form-label">Year (From)</label>
+                            <input type="number" class="form-control" id="yearFrom" name="YearFrom" min="1900" max="2099" value="@ViewBag.CurrentYearFrom">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="yearTo" class="form-label">Year (To)</label>
+                            <input type="number" class="form-control" id="yearTo" name="YearTo" min="1900" max="2099" value="@ViewBag.CurrentYearTo">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="priceFrom" class="form-label">Price From ($)</label>
+                            <input type="number" class="form-control" id="priceFrom" name="PriceFrom" step="100" value="@ViewBag.CurrentPriceFrom">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="priceTo" class="form-label">Price To ($)</label>
+                            <input type="number" class="form-control" id="priceTo" name="PriceTo" step="100" value="@ViewBag.CurrentPriceTo">
+                        </div>
+                        <div class="col-md-4 fuel-type-group">
+                            <label for="fuelType" class="form-label">Fuel Type</label>
+                            <select class="form-control" id="fuelType" name="FuelType">
+                                <option value="">-- Select --</option>
+                                @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
+                                {
+                                    <option value="@fuelType.ToString()" @(ViewBag.CurrentFuelType != null && ViewBag.CurrentFuelType.ToString() == fuelType.ToString() ? "selected" : "")>@fuelType.ToString()</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="transmissionType" class="form-label">Transmission Type</label>
+                            <select class="form-control" id="transmissionType" name="TransmissionType">
+                                <option value="">-- Select --</option>
+                                @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
+                                {
+                                    <option value="@transmissionType.ToString()" @(ViewBag.CurrentTransmissionType != null && ViewBag.CurrentTransmissionType.ToString() == transmissionType.ToString() ? "selected" : "")>@transmissionType.ToString()</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="vinCode" class="form-label">VIN Code</label>
+                            <input type="text" class="form-control" id="vinCode" name="VinCode" placeholder="Enter VIN Code" value="@ViewBag.CurrentVinCode">
+                        </div>
 
-                    <div class="col-md-2 motorcycle-engine-fields" style="display: none;">
-                        <label for="motorcycleEngineFrom" class="form-label">Engine From (CC)</label>
-                        <input type="number" step="50" class="form-control" id="motorcycleEngineFrom" name="MotorcycleEngineFrom" placeholder="e.g. 300" value="@ViewBag.CurrentMotorcycleEngineFrom">
-                    </div>
-                    <div class="col-md-2 motorcycle-engine-fields" style="display: none;">
-                        <label for="motorcycleEngineTo" class="form-label">Engine To (CC)</label>
-                        <input type="number" step="50" class="form-control" id="motorcycleEngineTo" name="MotorcycleEngineTo" placeholder="e.g. 600" value="@ViewBag.CurrentMotorcycleEngineTo">
-                    </div>
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-custom-dark-blue">Search</button>
-                    </div>
-                </form>
+                        <div class="col-md-2 motorcycle-engine-fields" style="display: none;">
+                            <label for="motorcycleEngineFrom" class="form-label">Engine From (CC)</label>
+                            <input type="number" step="50" class="form-control" id="motorcycleEngineFrom" name="MotorcycleEngineFrom" placeholder="e.g. 300" value="@ViewBag.CurrentMotorcycleEngineFrom">
+                        </div>
+                        <div class="col-md-2 motorcycle-engine-fields" style="display: none;">
+                            <label for="motorcycleEngineTo" class="form-label">Engine To (CC)</label>
+                            <input type="number" step="50" class="form-control" id="motorcycleEngineTo" name="MotorcycleEngineTo" placeholder="e.g. 600" value="@ViewBag.CurrentMotorcycleEngineTo">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-custom-dark-blue">Search</button>
+                        </div>
+                    </form>
+                </div>
             </section>
         </div>
     </div>
@@ -251,8 +266,8 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-          $(document).ready(function () {
-              $("#vehiclesList").on("click", ".vehicle-detail-link", function (e) {
+        $(document).ready(function () {
+            $("#vehiclesList").on("click", ".vehicle-detail-link", function (e) {
                 e.preventDefault();
                 var vehicleId = $(this).data("vehicle-id");
                 var vehicleType = $(this).data("vehicle-type");
@@ -271,82 +286,95 @@
                 }
 
             });
-          });
-            $(document).ready(function () {
-     $("#vehiclesList").on("click", ".edit-btn", function (e) {
-        e.preventDefault();
 
-        var vehicleId = $(this).data("vehicle-id");
-        var vehicleType = $(this).data("vehicle-type");
+            $("#vehiclesList").on("click", ".edit-btn", function (e) {
+                e.preventDefault();
 
-        var actionName = "";
-        if (vehicleType === "Car") {
-            actionName = "EditCarDetails";
-        } else if (vehicleType === "Motorcycle") {
-            actionName = "EditMotorcycleDetails";
-        }
+                var vehicleId = $(this).data("vehicle-id");
+                var vehicleType = $(this).data("vehicle-type");
 
-        if (actionName) {
-            var url = "@Url.Action("ActionNamePlaceholder", "Admin")"
-                .replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
-            window.location.href = url;
-        } else {
-            console.error("Unknown vehicle type:", vehicleType);
-        }
-    });
-});
-        function loadMakes() {
-            const vehicleType = $("input[name='VehicleType']:checked").val();
-            const makeDropdown = $("#make");
-            const modelDropdown = $("#model");
+                var actionName = "";
+                if (vehicleType === "Car") {
+                    actionName = "EditCarDetails";
+                } else if (vehicleType === "Motorcycle") {
+                    actionName = "EditMotorcycleDetails";
+                }
 
-            makeDropdown.prop("disabled", true);
-            modelDropdown.prop("disabled", true).html('<option value="">-- Select Model --</option>');
-
-            const url = vehicleType === "Car" ? "/Admin/GetCarMakes" : "/Admin/GetMotorcycleMakes";
-
-            $.get(url, function (makes) {
-                makeDropdown.html('<option value="">-- Select Make --</option>');
-                makes.forEach(m => {
-                    makeDropdown.append(`<option value="${m.MakeName}">${m.MakeName}</option>`);
-                });
-                makeDropdown.prop("disabled", false);
+                if (actionName) {
+                    var url = "@Url.Action("ActionNamePlaceholder", "Admin")"
+                        .replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+                    window.location.href = url;
+                } else {
+                    console.error("Unknown vehicle type:", vehicleType);
+                }
             });
-        }
 
-        function loadModels(makeName) {
-            const vehicleType = $("input[name='VehicleType']:checked").val();
-            const modelDropdown = $("#model");
-            const url = vehicleType === "Car" ? "/Admin/GetCarModels" : "/Admin/GetMotorcycleModels";
+            function loadMakes() {
+                const vehicleType = $("input[name='VehicleType']:checked").val();
+                const makeDropdown = $("#make");
+                const modelDropdown = $("#model");
 
-            modelDropdown.prop("disabled", true).html('<option value="">-- Select Model --</option>');
+                makeDropdown.prop("disabled", true);
+                modelDropdown.prop("disabled", true).html('<option value="">-- Select Model --</option>');
 
-            if (!makeName) return;
+                const url = vehicleType === "Car" ? "/Admin/GetCarMakes" : "/Admin/GetMotorcycleMakes";
 
-            $.get(url, { makeName: makeName }, function (models) {
-                models.forEach(m => {
-                    modelDropdown.append(`<option value="${m.ModelName}">${m.ModelName}</option>`);
+                if (vehicleType) { // Only load makes if a vehicle type is selected
+                    $.get(url, function (makes) {
+                        makeDropdown.html('<option value="">-- Select Make --</option>');
+                        makes.forEach(m => {
+                            makeDropdown.append(`<option value="${m.MakeName}">${m.MakeName}</option>`);
+                        });
+                        makeDropdown.prop("disabled", false);
+                    });
+                }
+            }
+
+            function loadModels(makeName) {
+                const vehicleType = $("input[name='VehicleType']:checked").val();
+                const modelDropdown = $("#model");
+                const url = vehicleType === "Car" ? "/Admin/GetCarModels" : "/Admin/GetMotorcycleModels";
+
+                modelDropdown.prop("disabled", true).html('<option value="">-- Select Model --</option>');
+
+                if (!makeName) return;
+
+                $.get(url, { makeName: makeName }, function (models) {
+                    models.forEach(m => {
+                        modelDropdown.append(`<option value="${m.ModelName}">${m.ModelName}</option>`);
+                    });
+                    modelDropdown.prop("disabled", false);
                 });
-                modelDropdown.prop("disabled", false);
+            }
+
+            // Function to show/hide and animate the search form
+            function showSearchForm() {
+                const searchFormContainer = $("#searchFormContainer");
+                const selectedVehicleType = $("input[name='VehicleType']:checked").val();
+
+                if (selectedVehicleType) {
+                    searchFormContainer.addClass("show");
+                    loadMakes(); // Load makes when the form appears
+                } else {
+                    searchFormContainer.removeClass("show");
+                    $("#make").html('<option value="">-- Select Make --</option>').prop("disabled", true);
+                    $("#model").html('<option value="">-- Select Model --</option>').prop("disabled", true);
+                }
+            }
+
+            // Initially hide the search form
+            showSearchForm();
+
+            $("input[name='VehicleType']").on("change", function () {
+                showSearchForm();
+                toggleEngineFields();
             });
-        }
-        $("input[name='VehicleType']").on("change", function () {
-            $("#make").html('<option value="">-- Select Make --</option>').prop("disabled", true);
-            $("#model").html('<option value="">-- Select Model --</option>').prop("disabled", true);
-            loadMakes();
-        });
 
-        // When Make changes
-        $("#make").on("change", function () {
-            const selectedMake = $(this).val();
-            loadModels(selectedMake);
-        });
-        loadMakes();
-
-        const selectedMake = $("#make").data("selected");
-        if (selectedMake) {
-            loadModels(selectedMake);
-        }
+            // When Make changes
+            $("#make").on("change", function () {
+                const selectedMake = $(this).val();
+                loadModels(selectedMake);
+            });
 
             // Function to open the generic confirmation modal
             function openConfirmationModal(vehicleId, actionType, modalTitle, modalMessage, confirmButtonText, showSellingNote, defaultSellingNote = '') {
@@ -368,7 +396,7 @@
             }
 
             // Click handler for the delete icon
-        $("#vehiclesList").on("click", ".delete-vehicle-btn", function (e) {
+            $("#vehiclesList").on("click", ".delete-vehicle-btn", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
                 openConfirmationModal(
@@ -382,7 +410,7 @@
             });
 
             // Click handler for the "Mark as Sold" icon
-        $("#vehiclesList").on("click", ".mark-as-sold-btn", function (e) {
+            $("#vehiclesList").on("click", ".mark-as-sold-btn", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
                 openConfirmationModal(
@@ -437,14 +465,30 @@
                 }
             });
 
+            $("#vehiclesList").on("click", ".pagination .page-link", function (e) {
+                e.preventDefault(); // ბმულის ნაგულისხმევი მოქმედების გაუქმება
+                var pageNumber = $(this).data("page-number"); // გვერდის ნომრის წამოღება data-ატრიბუტიდან
+                isSearchTriggered = true; // დარწმუნდით, რომ ეს true-ზეა დაყენებული, რათა loadVehicles-მა სწორად გააგზავნოს VehicleType
+                loadVehicles(pageNumber); // მოთხოვნის გაგზავნა მოცემული გვერდის ნომრით
+            });
+
             // Sort functionality
             const sortOptions = document.getElementById('sortOptions');
             if (sortOptions) {
                 sortOptions.addEventListener('change', function () {
                     const selectedSort = this.value;
-                    const currentUrl = new URL(window.location.href);
-                    currentUrl.searchParams.set('sortOrder', selectedSort);
-                    window.location.href = currentUrl.toString();
+                    const formData = new FormData(document.getElementById('searchForm'));
+                    formData.append("sortOrder", selectedSort);
+
+                    fetch('/Home/FilterVehicles', {
+                        method: 'POST',
+                        body: formData
+                    })
+                        .then(response => response.text())
+                        .then(html => {
+                            document.getElementById('vehiclesList').innerHTML = html; // Changed from vehicleList
+                            currentPage = 1; // reset pagination if needed
+                        });
                 });
 
                 const urlParams = new URLSearchParams(window.location.search);
@@ -453,65 +497,57 @@
             }
 
 
-        function toggleEngineFields() {
-            if (document.getElementById("carOption").checked) {
-                document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "block");
-                document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "none");
-                document.querySelector(".fuel-type-group").style.display = "block";
-            } else if (document.getElementById("motorcycleOption").checked) {
-                document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "none");
-                document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "block");
-                document.querySelector(".fuel-type-group").style.display = "none";
+            function toggleEngineFields() {
+                if (document.getElementById("carOption").checked) {
+                    document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "block");
+                    document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "none");
+                    document.querySelector(".fuel-type-group").style.display = "block";
+                } else if (document.getElementById("motorcycleOption").checked) {
+                    document.querySelectorAll(".car-engine-fields").forEach(el => el.style.display = "none");
+                    document.querySelectorAll(".motorcycle-engine-fields").forEach(el => el.style.display = "block");
+                    document.querySelector(".fuel-type-group").style.display = "none";
+                }
             }
-        }
 
-        toggleEngineFields();
+            toggleEngineFields(); // Call on initial load to ensure correct state
 
-        document.getElementById("carOption").addEventListener("change", toggleEngineFields);
-        document.getElementById("motorcycleOption").addEventListener("change", toggleEngineFields);
+            document.getElementById("carOption").addEventListener("change", toggleEngineFields);
+            document.getElementById("motorcycleOption").addEventListener("change", toggleEngineFields);
 
-        let isSearchTriggered = false;
+            let isSearchTriggered = false;
 
-        $("form").on("submit", function (e) {
-            e.preventDefault();
-            isSearchTriggered = true;
-            loadVehicles(1);
-        });
-
-        function loadVehicles(page = 1) {
-            const vehicleType = isSearchTriggered ? $("input[name='VehicleType']:checked").val() : null;
-            const data = {
-                VehicleType: vehicleType,
-                Make: $("#make").val(),
-                Model: $("#model").val(),
-                YearFrom: $("#yearFrom").val(),
-                YearTo: $("#yearTo").val(),
-                PriceFrom: $("#priceFrom").val(),
-                PriceTo: $("#priceTo").val(),
-                FuelType: $("#fuelType").val(),
-                TransmissionType: $("#transmissionType").val(),
-                vinCode: $("#vinCode").val(),
-                MotorcycleEngineFrom: $("#motorcycleEngineFrom").val(),
-                MotorcycleEngineTo: $("#motorcycleEngineTo").val(),
-                page: page
-            };
-            console.log({
-                EngineFrom: $("#carEngineFrom").val(),
-                EngineTo: $("#carEngineTo").val()
+            $("#searchForm").on("submit", function (e) {
+                e.preventDefault();
+                isSearchTriggered = true;
+                loadVehicles(1);
             });
 
+            function loadVehicles(page = 1) {
+                const vehicleType = isSearchTriggered ? $("input[name='VehicleType']:checked").val() : null;
+                const data = {
+                    VehicleType: vehicleType,
+                    Make: $("#make").val(),
+                    Model: $("#model").val(),
+                    YearFrom: $("#yearFrom").val(),
+                    YearTo: $("#yearTo").val(),
+                    PriceFrom: $("#priceFrom").val(),
+                    PriceTo: $("#priceTo").val(),
+                    FuelType: $("#fuelType").val(),
+                    TransmissionType: $("#transmissionType").val(),
+                    vinCode: $("#vinCode").val(),
+                    MotorcycleEngineFrom: $("#motorcycleEngineFrom").val(),
+                    MotorcycleEngineTo: $("#motorcycleEngineTo").val(),
+                    sortOrder: $("#sortOptions").val(),
+                    page: page
+                };
 
-            $.post("/Home/FilterVehicles", data, function (html) {
-                $("#vehiclesList").html(html);
-                toggleEngineFields();
-            });
-        }
 
-        $("form").on("submit", function (e) {
-            e.preventDefault();
-            loadVehicles(1);
+                $.post("/Home/FilterVehicles", data, function (html) {
+                    $("#vehiclesList").html(html);
+                    toggleEngineFields(); // Re-apply visibility after loading new content
+                });
+            }
         });
-
     </script>
 }
 
@@ -537,6 +573,4 @@
             return addedTime.ToString("yyyy-MM-dd");
         }
     }
-
-
 }
