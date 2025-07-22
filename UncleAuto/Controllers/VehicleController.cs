@@ -19,7 +19,7 @@ namespace UncleAuto.Controllers
         }
         public ActionResult CarDetails(int vehicleId)
         {
-            _vehicleRepository.AddViewCount(vehicleId);
+            //_vehicleRepository.AddViewCount(vehicleId);
 
             var car = _vehicleRepository.GetCarById(vehicleId);
             car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(vehicleId);
@@ -33,7 +33,7 @@ namespace UncleAuto.Controllers
 
         public ActionResult MotorcycleDetails(int vehicleId)
         {
-            _vehicleRepository.AddViewCount(vehicleId);
+            //_vehicleRepository.AddViewCount(vehicleId);
 
             var motorcycle = _vehicleRepository.GetMotorcycleById(vehicleId);
             motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(vehicleId);
@@ -42,6 +42,20 @@ namespace UncleAuto.Controllers
 
             
             return View(motorcycle);
+        }
+
+        [HttpPost] 
+        public JsonResult AddViewCountAjax(int vehicleId)
+        {
+            try
+            {
+                _vehicleRepository.AddViewCount(vehicleId);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error adding view count: " + ex.Message });
+            }
         }
 
     }

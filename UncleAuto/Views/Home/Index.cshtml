@@ -279,11 +279,25 @@
                     actionName = "MotorcycleDetails";
                 }
 
-                if (actionName) {
-                    window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
-                } else {
-                    console.error("Unknown vehicle type:", vehicleType);
+               if (actionName) {
+        $.ajax({
+            url: '@Url.Action("AddViewCountAjax", "Vehicle")',
+            type: 'POST',
+            data: { vehicleId: vehicleId },
+            success: function(response) {
+                if (!response.success) {
+                    console.warn("Server reported an error while adding view count:", response.message);
                 }
+                window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX Error adding view count:", error, xhr.responseText);
+                window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+            }
+        });
+    } else {
+        console.error("Unknown vehicle type:", vehicleType);
+    }
 
             });
 
@@ -473,7 +487,7 @@
 
                 $("html, body").animate({
                     scrollTop: $("#resultsHeader").offset().top
-                }, 50); 
+                }, 50);
             });
 
             // Sort functionality
@@ -544,7 +558,7 @@
                     sortOrder: $("#sortOptions").val(),
                     page: page
                 };
-                
+
 
                 $.post("/Home/FilterVehicles", data, function (html) {
                     $("#vehiclesList").html(html);

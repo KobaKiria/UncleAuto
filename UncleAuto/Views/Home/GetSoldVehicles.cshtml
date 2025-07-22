@@ -284,11 +284,25 @@
                     actionName = "MotorcycleDetails";
                 }
 
-                if (actionName) {
-                    window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
-                } else {
-                    console.error("Unknown vehicle type:", vehicleType);
-                }
+                          if (actionName) {
+    $.ajax({
+        url: '@Url.Action("AddViewCountAjax", "Vehicle")',
+        type: 'POST',
+        data: { vehicleId: vehicleId },
+        success: function(response) {
+            if (!response.success) {
+                console.warn("Server reported an error while adding view count:", response.message);
+            }
+            window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+        },
+        error: function(xhr, status, error) {
+            console.error("AJAX Error adding view count:", error, xhr.responseText);
+            window.location.href = "@Url.Action("ActionNamePlaceholder", "Vehicle")".replace("ActionNamePlaceholder", actionName) + "?VehicleId=" + vehicleId;
+        }
+    });
+} else {
+    console.error("Unknown vehicle type:", vehicleType);
+}
             });
 
             $(".edit-vehicle-btn").on("click", function (e) {
@@ -321,7 +335,7 @@
                     $("#sellingNoteTextarea").val(defaultSellingNote);
                 } else {
                     $("#sellingNoteContainer").hide();
-                    $("#sellingNoteTextarea").val(''); 
+                    $("#sellingNoteTextarea").val('');
                 }
 
                 var modal = new bootstrap.Modal(document.getElementById('actionConfirmationModal'));
