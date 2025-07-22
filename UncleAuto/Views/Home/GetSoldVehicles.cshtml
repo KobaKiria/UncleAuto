@@ -272,7 +272,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         $(document).ready(function () {
-            // Vehicle Detail Link (ეს უკვე აღარ საჭიროებს დელეგირებას, რადგან არ იტვირთება AJAX-ით)
             $(".vehicle-detail-link").on("click", function (e) {
                 e.preventDefault();
                 var vehicleId = $(this).data("vehicle-id");
@@ -292,7 +291,6 @@
                 }
             });
 
-            // Edit Vehicle Button (ესეც აღარ საჭიროებს დელეგირებას)
             $(".edit-vehicle-btn").on("click", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
@@ -312,7 +310,6 @@
                 }
             });
 
-            // Confirmation Modal Logic
             function openConfirmationModal(vehicleId, actionType, modalTitle, modalMessage, confirmButtonText, showSellingNote, defaultSellingNote = '') {
                 $("#modalVehicleId").val(vehicleId);
                 $("#actionConfirmationModalLabel").text(modalTitle);
@@ -324,14 +321,13 @@
                     $("#sellingNoteTextarea").val(defaultSellingNote);
                 } else {
                     $("#sellingNoteContainer").hide();
-                    $("#sellingNoteTextarea").val(''); // Clear it if hidden
+                    $("#sellingNoteTextarea").val(''); 
                 }
 
                 var modal = new bootstrap.Modal(document.getElementById('actionConfirmationModal'));
                 modal.show();
             }
 
-            // Click handler for the delete icon
             $(".delete-vehicle-btn").on("click", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
@@ -345,7 +341,6 @@
                 );
             });
 
-            // Click handler for the "Mark as Available" icon
             $(".mark-as-available-btn").on("click", function (e) {
                 e.stopPropagation();
                 var vehicleId = $(this).data("vehicle-id");
@@ -387,7 +382,6 @@
                         success: function (response) {
                             if (response.success) {
                                 alert(response.message || "Action completed successfully!");
-                                // მოქმედების შემდეგ გვერდის გადატვირთვა
                                 window.location.reload();
                             } else {
                                 alert(response.message || "Error completing action.");
@@ -400,20 +394,13 @@
                 }
             });
 
-            // --- სორტინგის ფუნქციონალობა (ფორმის გაგზავნა) ---
             const sortOptions = document.getElementById('sortOptions');
             if (sortOptions) {
-                // მოუსმინეთ ცვლილებებს
                 sortOptions.addEventListener('change', function () {
-                    // დააყენეთ გვერდის ნომერი 1-ზე სორტირებისას
                     document.getElementById('currentPageInput').value = 1;
-                    // გაგზავნეთ ფორმა
                     document.getElementById('sortForm').submit();
                 });
             }
-
-            // საწყისი სორტირების მნიშვნელობის დაყენება, თუ URL-ში მოვიდა
-            // ეს უკვე Blade-ში გაქვთ გაკეთებული, მაგრამ JavaScript-ითაც შეგვიძლია დარწმუნება
             const urlParams = new URLSearchParams(window.location.search);
             const initialSortOrder = urlParams.get('sortOrder') || 'date_desc';
             $("#sortOptions").val(initialSortOrder);
