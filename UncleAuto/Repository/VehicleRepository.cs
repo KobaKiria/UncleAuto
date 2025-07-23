@@ -142,6 +142,7 @@ namespace UncleAuto.Repository
                     m.Add("HasTurbo", car.Turbo);
                     m.Add("MainPhoto", car.MainPhoto.ToString());
                     m.Add("Location", car.Location.ToString());
+                    m.Add("IsSold", car.IsSold.ToString());
 
                     // car comfort features
                     m.Add("ClimateControl", car.CarComfortFeatures?.ClimateControl ?? false);
@@ -258,6 +259,7 @@ namespace UncleAuto.Repository
                     m.Add("MainPhoto", motorcycle.MainPhoto.ToString());
                     m.Add("Location", motorcycle.Location.ToString());
                     m.Add("FuelType", motorcycle.FuelType.ToString());
+                    m.Add("IsSold", motorcycle.IsSold.ToString());
 
                     // Motorcycle comfort features
                     m.Add("Windshield", motorcycle.MotorcycleComfortFeatures?.Windshield ?? false);
