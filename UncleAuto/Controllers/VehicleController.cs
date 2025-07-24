@@ -26,6 +26,7 @@ namespace UncleAuto.Controllers
             car.CarMultimediaFeatures = _vehicleRepository.GetCarMultimediaByCarId(vehicleId);
             car.CarSafetyFeatures = _vehicleRepository.GetCarSafetyByCarId(vehicleId);
             car.CarOtherFeatures = _vehicleRepository.GetCarOtherFeaturesByCarId(vehicleId);
+            car.AdditionalPhotos = _vehicleRepository.GetAdditionalPhotos(vehicleId);
 
             return View(car);
         }

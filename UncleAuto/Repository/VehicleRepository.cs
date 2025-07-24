@@ -21,8 +21,16 @@ namespace UncleAuto.Repository
                 return connection.Query<Vehicle>("GetActiveVehicles", commandType: CommandType.StoredProcedure).ToList();
             }
         }
+        public List<string> GetAdditionalPhotos(int VehicleId)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var m = new DynamicParameters();
+                m.Add("VehicleId", VehicleId);
 
-        
+                return connection.Query<string>("sp_GetAdditionalPhotos", m, commandType: CommandType.StoredProcedure).ToList();
+            }
+        }
 
         public Vehicle GetCarById(int VehicleId)
         {

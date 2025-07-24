@@ -227,8 +227,8 @@
                 <label class="form-label mb-0 me-1">Sort by:</label>
             </div>
             <select class="form-select form-select-sm" id="sortOptions" style="width: 200px;">
-                <option value="date_desc">Newest First</option>
                 <option value="date_asc">Oldest First</option>
+                <option value="date_desc">Newest First</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
             </select>
@@ -555,7 +555,7 @@
                     vinCode: $("#vinCode").val(),
                     MotorcycleEngineFrom: $("#motorcycleEngineFrom").val(),
                     MotorcycleEngineTo: $("#motorcycleEngineTo").val(),
-                    sortOrder: $("#sortOptions").val(),
+                    sortOrder: $("#sortOptions").val()|| 'date_desc',
                     page: page
                 };
 

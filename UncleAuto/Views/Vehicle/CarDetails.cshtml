@@ -29,15 +29,58 @@ else
     </div>
 
     <div class="row mb-4 align-items-stretch">
-        <div class="col-md-6 d-flex">
-            <div class="car-image-container w-100 h-100">
+        <div class="col-md-6 d-flex flex-column">
+            <div class="car-image-container w-100 flex-grow-1 mb-3">
                 @{
                     string imageVirtualPath = "/UcleAutoPhotos/";
-                    var imageUrl = !string.IsNullOrEmpty(Model.MainPhoto) ? imageVirtualPath + Model.MainPhoto : Url.Content("~/images/placeholder.jpg");
+                    var allPhotos = new List<string>();
+
+                    // დაამატეთ მთავარი ფოტო
+                    if (!string.IsNullOrEmpty(Model.MainPhoto))
+                    {
+                        allPhotos.Add(Model.MainPhoto);
+                    }
+                    // დაამატეთ დამატებითი ფოტოები
+                    if (Model.AdditionalPhotos != null && Model.AdditionalPhotos.Any())
+                    {
+                        allPhotos.AddRange(Model.AdditionalPhotos);
+                    }
+
+                    // თუ საერთოდ არ არის ფოტო, აჩვენეთ Placeholder
+                    if (!allPhotos.Any())
+                    {
+                        <a href="@Url.Content("~/images/placeholder.jpg")" data-lightbox="vehicle-gallery" data-title="No Image Available">
+                            <img src="@Url.Content("~/images/placeholder.jpg")" class="img-fluid rounded w-100 h-100 main-car-image" alt="No Image"
+                                 onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
+                        </a>
+                    }
+                    else
+                    {
+                        // მთავარი დიდი სურათი - ყოველთვის სიის პირველი სურათი
+                        var mainImageUrl = imageVirtualPath + allPhotos.First();
+                        <a href="@mainImageUrl" data-lightbox="vehicle-gallery" data-title="@Model.Title - Main Photo">
+                            <img src="@mainImageUrl" class="img-fluid rounded w-100 h-100 main-car-image" alt="@Model.Title Main Photo"
+                                 onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
+                        </a>
+                    }
                 }
-                <img src="@imageUrl" class="img-fluid rounded w-100 h-100" alt="@Model.Title"
-                     onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
             </div>
+
+            @if (allPhotos.Count > 0) // თუ საერთოდ არის ფოტოები (მთავარი ან დამატებითი)
+            {
+                <div class="row g-2 mb-3 thumbnail-gallery">
+                    @foreach (var photoFileName in allPhotos)
+                    {
+                        var thumbnailUrl = imageVirtualPath + photoFileName;
+                        <div class="col-3 col-md-3 col-lg-2">
+                            <a href="@thumbnailUrl" data-lightbox="vehicle-gallery" data-title="@Model.Title">
+                                <img src="@thumbnailUrl" class="img-fluid rounded thumbnail-image" alt="Thumbnail"
+                                     onerror="this.onerror=null;this.src='https://placehold.co/150x100/cccccc/000000?text=No+Image';" />
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
         </div>
 
         <div class="col-md-6 d-flex">
@@ -159,7 +202,7 @@ else
                                     </div>
                                 </div>
                             </div>
-                           
+
                         </div>
                     </div>
                 </div>

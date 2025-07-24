@@ -47,6 +47,8 @@ namespace UncleAuto.Models
         public Features.MotorcycleComfort  MotorcycleComfortFeatures { get; set; }
         public Features.MotorcycleSafetyFeatures MotorcycleSafetyFeatures { get; set; }
         public Features.MotorcycleOtherFeature MotorcycleOtherFeatures { get; set; }
+
+        public List<string> AdditionalPhotos { get; set; } = new List<string>(); 
     }
 
         public enum Color { Black, White, Grey, Silver, Red, Blue, Green, Yellow, Orange, Brown, Beige, Gold, Burgundy, DarkBlue, LightBlue, DarkGreen, LightGreen, Purple, Pink, Other }
