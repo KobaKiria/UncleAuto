@@ -61,7 +61,7 @@ namespace UncleAuto.Controllers
 
         [AdminAuthorize]
         [HttpPost]
-        public JsonResult AddNewCar(Vehicle car, HttpPostedFileBase MainPhotoFile)
+        public JsonResult AddNewCar(Vehicle car, HttpPostedFileBase MainPhotoFile, IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles)
         {
             try
             {
@@ -89,14 +89,44 @@ namespace UncleAuto.Controllers
 
                 car.MainPhoto = newFileName;
 
-                bool result = _vehicleRepository.AddNewCar(car);
+                int newCarId = _vehicleRepository.AddNewCar(car);
 
-                if (!result)
+                if (newCarId == 0)
                 {
-                    return Json(new { success = false, message = "Could not add the car." });
+                    return Json(new { success = false, message = "Could not add the car to the database." });
                 }
 
-                return Json(new { success = true, message = "Car is added successfully." });
+
+                if (AdditionalPhotoFiles != null && AdditionalPhotoFiles.Any())
+                {
+                    foreach (var file in AdditionalPhotoFiles)
+                    {
+                        if (file != null && file.ContentLength > 0)
+                        {
+                            string additionalPhotoExtension = Path.GetExtension(file.FileName)?.ToLower();
+                            if (!allowedExtensions.Contains(additionalPhotoExtension))
+                            {
+                                return Json(new { success = false, message = "Only JPG and PNG formats are allowed." });
+                            }
+
+                            string newAdditionalFileName = Guid.NewGuid().ToString() + additionalPhotoExtension;
+                            string additionalFilePath = Path.Combine(uploadPath, newAdditionalFileName);
+
+                            try
+                            {
+                                file.SaveAs(additionalFilePath);
+
+                                _vehicleRepository.AddAdditionalPhoto(newCarId, newAdditionalFileName);
+                            }
+                            catch (Exception ex)
+                            {
+                                return Json(new { success = false, message = ex });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = true, message = "Car and all photos added successfully." });
             }
             catch (Exception ex)
             {

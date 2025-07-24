@@ -296,6 +296,23 @@
                                     <input type="checkbox" class="form-check-input me-2" id="AlreadySold" value="true" name="IsSold">
                                     <label class="form-check-label" for="AlreadySold"> Already Sold </label>
                                 </div>
+
+                                <div class="col-12 mb-3" id="additionalPhotosContainer">
+                                    <label class="form-label">Additional Photos</label>
+                                    <div id="photoInputs">
+                                        <div class="mb-2">
+                                            <input type="file" class="form-control" name="AdditionalPhotoFiles" accept="image/*">
+                                        </div>
+                                        <div class="mb-2">
+                                            <input type="file" class="form-control" name="AdditionalPhotoFiles" accept="image/*">
+                                        </div>
+                                        <div class="mb-2">
+                                            <input type="file" class="form-control" name="AdditionalPhotoFiles" accept="image/*">
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="addMorePhotosBtn">Add More Photos</button>
+                                </div>
+
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-primary">Add Car</button>
                                 </div>
@@ -475,8 +492,12 @@
 
 <script>
     $(document).ready(function () {
+        console.log("Document is fully loaded. Initializing all scripts.");
+
+        // --- 1. Car Add Form Submission ---
         $('#addCarForm').on('submit', function (e) {
             e.preventDefault();
+            console.log("Car form submitted.");
 
             var formData = new FormData(this);
 
@@ -489,39 +510,42 @@
                 success: function (response) {
                     if (response.success) {
                         $('#carSuccessModal').modal('show');
+                        console.log("Car added successfully:", response.message);
                     } else {
                         alert(response.message);
+                        console.error("Failed to add car:", response.message);
                     }
                 },
-                error: function () {
+                error: function (xhr, status, error) {
                     alert('Server error. Please try again later.');
+                    console.error("AJAX error for AddNewCar:", status, error, xhr);
                 }
             });
         });
 
-
-
         $('#carSuccessOkBtn').click(function () {
             $('#carSuccessModal').modal('hide');
-            // $("#addCarForm")[0].reset();
-            location.reload();
-
-
+            // $("#addCarForm")[0].reset(); // შეგიძლიათ დააკომენტაროთ ან წაშალოთ, თუ reload გინდათ
+            location.reload(); // გვერდის გადატვირთვა
+            console.log("Car success modal closed, page reloaded.");
         });
-    });
 
-    $(document).ready(function () {
+        // --- 2. Car Make/Model Dropdown Logic ---
         $.getJSON('@Url.Action("GetCarMakes", "Admin")', function (data) {
+            console.log("Car Makes loaded:", data);
             $.each(data, function (i, item) {
                 $('#carMake').append($('<option>', {
                     value: item.MakeName,
-                    text: item.MakeName                    
+                    text: item.MakeName
                 }));
             });
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+            console.error("Error loading car makes:", textStatus, errorThrown);
         });
 
         $('#carMake').change(function () {
             var MakeName = $(this).val();
+            console.log("Car Make changed to:", MakeName);
             $('#carModel').empty().append($('<option>', {
                 value: '',
                 text: 'Choose Model'
@@ -529,6 +553,7 @@
 
             if (MakeName) {
                 $.getJSON('@Url.Action("GetCarModels", "Admin")', { MakeName: MakeName }, function (data) {
+                    console.log("Car Models loaded for " + MakeName + ":", data);
                     $.each(data, function (i, item) {
                         $('#carModel').append($('<option>', {
                             value: item.ModelName,
@@ -536,23 +561,28 @@
                         }));
                     });
                     $('#carModel').prop('disabled', false);
+                }).fail(function(jqXHR, textStatus, errorThrown) {
+                    console.error("Error loading car models for " + MakeName + ":", textStatus, errorThrown);
                 });
             }
         });
-    });
 
-     $(document).ready(function () {
+        // --- 3. Motorcycle Make/Model Dropdown Logic ---
         $.getJSON('@Url.Action("GetMotorcycleMakes", "Admin")', function (data) {
+            console.log("Motorcycle Makes loaded:", data);
             $.each(data, function (i, item) {
                 $('#motorcycleMake').append($('<option>', {
                     value: item.MakeName,
                     text: item.MakeName
                 }));
             });
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+            console.error("Error loading motorcycle makes:", textStatus, errorThrown);
         });
 
         $('#motorcycleMake').change(function () {
             var MakeName = $(this).val();
+            console.log("Motorcycle Make changed to:", MakeName);
             $('#motorcycleModel').empty().append($('<option>', {
                 value: '',
                 text: 'Choose Model'
@@ -560,6 +590,7 @@
 
             if (MakeName) {
                 $.getJSON('@Url.Action("GetMotorcycleModels", "Admin")', { MakeName: MakeName }, function (data) {
+                    console.log("Motorcycle Models loaded for " + MakeName + ":", data);
                     $.each(data, function (i, item) {
                         $('#motorcycleModel').append($('<option>', {
                             value: item.ModelName,
@@ -567,19 +598,28 @@
                         }));
                     });
                     $('#motorcycleModel').prop('disabled', false);
+                }).fail(function(jqXHR, textStatus, errorThrown) {
+                    console.error("Error loading motorcycle models for " + MakeName + ":", textStatus, errorThrown);
                 });
             }
         });
-     });
 
-    $(document).ready(function () {
+        $('#motorcycleSuccessOkBtn').click(function () {
+            $('#motorcycleSuccessModal').modal('hide');
+            // $("#addMotorcycleForm")[0].reset();
+            location.reload();
+            console.log("Motorcycle success modal closed, page reloaded.");
+        });
+
+        // --- 4. Motorcycle Add Form Submission ---
         $('#addMotorcycleForm').on('submit', function (e) {
             e.preventDefault();
+            console.log("Motorcycle form submitted.");
 
             var formData = new FormData(this);
 
             $.ajax({
-                url: '/Admin/AddNewmotorcycle',
+                url: '/Admin/AddNewmotorcycle', // შეამოწმეთ ეს URL
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -587,24 +627,28 @@
                 success: function (response) {
                     if (response.success) {
                         $('#motorcycleSuccessModal').modal('show');
+                        console.log("Motorcycle added successfully:", response.message);
                     } else {
                         alert(response.message);
+                        console.error("Failed to add motorcycle:", response.message);
                     }
                 },
-                error: function () {
+                error: function (xhr, status, error) {
                     alert('Server error. Please try again later.');
+                    console.error("AJAX error for AddNewMotorcycle:", status, error, xhr);
                 }
             });
         });
 
-
-
-        $('#motorcycleSuccessOkBtn').click(function () {
-            $('#motorcycleSuccessModal').modal('hide');
-            // $("#addMotorcycleForm")[0].reset();
-            location.reload();
-
-
+        // --- 5. Add More Photos Button (the problematic part) ---
+        $('#addMorePhotosBtn').on('click', function () {
+            var newPhotoInput = `
+                <div class="mb-2">
+                    <input type="file" class="form-control" name="AdditionalPhotoFiles" accept="image/*">
+                </div>
+            `;
+            $('#photoInputs').append(newPhotoInput);
+            console.log("New photo input field added.");
         });
     });
 </script>

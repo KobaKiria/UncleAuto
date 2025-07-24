@@ -115,7 +115,7 @@ namespace UncleAuto.Repository
                 return connection.Query<MotorcycleSafetyFeatures>("GetMotorcycleSafetyByMotorcycleId", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
             }
         }
-        public bool AddNewCar(Vehicle car)
+        public int AddNewCar(Vehicle car)
         {
             using (IDbConnection connection = new SqlConnection(_connectionString))
             {
@@ -179,16 +179,35 @@ namespace UncleAuto.Repository
                     m.Add("LightSensor", car.CarOtherFeatures?.LightSensor ?? false);
 
 
-                    var rowsAffected = connection.Execute("AddNewCar", m, commandType: CommandType.StoredProcedure);
-                    return rowsAffected > 0;
+                    return connection.Query<int>("AddNewCar", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
                 }
                 catch (Exception)
                 {
-                    return false;
+                    return 0;
                 }
 
             }
 
+        }
+
+        public void AddAdditionalPhoto(int vehicleId, string imageName)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                try
+                {
+                    var m = new DynamicParameters();
+                    m.Add("VehicleID", vehicleId);
+                    m.Add("ImageName", imageName);
+
+                    connection.Execute("sp_AddAdditionalPhoto", m, commandType: CommandType.StoredProcedure);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error adding additional photo for Vehicle ID {vehicleId}: {ex.Message}");
+
+                }
+            }
         }
         public List<CarMake> GetCarMakes()
         {

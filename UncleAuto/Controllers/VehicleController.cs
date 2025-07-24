@@ -19,7 +19,6 @@ namespace UncleAuto.Controllers
         }
         public ActionResult CarDetails(int vehicleId)
         {
-            //_vehicleRepository.AddViewCount(vehicleId);
 
             var car = _vehicleRepository.GetCarById(vehicleId);
             car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(vehicleId);
@@ -33,7 +32,6 @@ namespace UncleAuto.Controllers
 
         public ActionResult MotorcycleDetails(int vehicleId)
         {
-            //_vehicleRepository.AddViewCount(vehicleId);
 
             var motorcycle = _vehicleRepository.GetMotorcycleById(vehicleId);
             motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(vehicleId);
