@@ -39,8 +39,8 @@ namespace UncleAuto.Controllers
             motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(vehicleId);
             motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(vehicleId);
             motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(vehicleId);
+            motorcycle.AdditionalPhotos = _vehicleRepository.GetAdditionalPhotos(vehicleId);
 
-            
             return View(motorcycle);
         }
 

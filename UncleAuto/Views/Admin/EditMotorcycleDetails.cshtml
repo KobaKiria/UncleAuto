@@ -5,8 +5,8 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <style>
+    /* Custom styles for the form layout and elements */
     body {
         background-color: #f5f5f5;
     }
@@ -37,10 +37,66 @@
     }
 
     .form-control.textarea-resizable {
-        resize: both;
-        min-height: 150px;
-        min-width: 100%;
+        resize: both; /* Allows user to resize horizontally and vertically */
+        min-height: 150px; /* Minimum height for the textarea */
+        min-width: 100%; /* Minimum width for the textarea */
     }
+
+    /* Styles for additional photo thumbnails */
+    .additional-photo-thumbnail {
+        position: relative; /* Needed for positioning the delete button */
+        display: inline-block; /* To display thumbnails side-by-side */
+        margin-right: 15px; /* Spacing between thumbnails */
+        margin-bottom: 15px; /* Spacing below thumbnails */
+        border: 1px solid #ddd; /* Border around the thumbnail */
+        padding: 5px; /* Inner padding */
+        border-radius: 5px; /* Rounded corners */
+        background-color: #f9f9f9; /* Light background */
+        overflow: hidden; /* Ensure nothing overflows */
+    }
+
+        .additional-photo-thumbnail img {
+            max-width: 120px; /* Max width for the image */
+            height: 80px; /* Fixed height for consistency */
+            object-fit: cover; /* Cover the area while maintaining aspect ratio */
+            display: block; /* Make it a block element */
+            border-radius: 3px; /* Rounded corners for the image itself */
+        }
+
+        .additional-photo-thumbnail .delete-photo {
+            position: absolute;
+            top: -8px; /* Offset from top */
+            right: -8px; /* Offset from right */
+            background-color: #dc3545; /* Red background for delete button */
+            color: white; /* White text */
+            border-radius: 50%; /* Circular shape */
+            width: 24px;
+            height: 24px;
+            display: flex; /* For centering the 'x' */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+            cursor: pointer; /* Pointer cursor on hover */
+            font-size: 0.9em;
+            font-weight: bold;
+            line-height: 1; /* Adjust line height for better centering */
+            border: 1px solid white; /* White border */
+            transition: background-color 0.2s ease; /* Smooth transition on hover */
+        }
+
+            .additional-photo-thumbnail .delete-photo:hover {
+                background-color: #c82333; /* Darker red on hover */
+            }
+
+    /* Style for the new photo input field's remove button */
+    .new-photo-input {
+        display: flex; /* To align input and button horizontally */
+        align-items: center; /* Vertically center items */
+        gap: 10px; /* Space between input and button */
+    }
+
+        .new-photo-input input[type="file"] {
+            flex-grow: 1; /* Allow the input to take up available space */
+        }
 </style>
 
 <div class="container my-4">
@@ -55,7 +111,7 @@
                         @Html.HiddenFor(m => m.Id)
                         @Html.HiddenFor(m => m.AddedTime)
                         @Html.HiddenFor(m => m.ViewedTimes)
-                        @Html.HiddenFor(m => m.MainPhoto)
+                        @Html.HiddenFor(m => m.MainPhoto) 
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -133,13 +189,55 @@
                                 <label for="motorcycleDescription" class="form-label">Description</label>
                                 <textarea class="form-control textarea-resizable" id="motorcycleDescription" name="Description">@Model.Description</textarea>
                             </div>
-                            <div class="col-12 mb-3">
-                                <label for="motorcycleMainPhoto" class="form-label">Main Photo (Leave blank to keep current)</label>
-                                <input type="file" class="form-control" id="motorcycleMainPhoto" name="MainPhotoFile" accept="image/*">
+
+                            @* =============================================== *@
+                            @* ====== Main Photo Upload Section ====== *@
+                            @* =============================================== *@
+                            <div class="col-12 mb-4">
+                                <label class="form-label d-block">Main Photo</label>
                                 @if (!string.IsNullOrEmpty(Model.MainPhoto))
                                 {
-                                    <small class="form-text text-muted">Current photo: @Model.MainPhoto</small>
+                                    <div class="mb-2">
+                                        <p>Current Photo: <a href="/UcleAutoPhotos/@Model.MainPhoto" target="_blank">View Current Photo</a></p>
+                                        <img src="/UcleAutoPhotos/@Model.MainPhoto" alt="Current Main Photo" style="max-width: 200px; height: auto;" class="img-thumbnail" />
+                                    </div>
                                 }
+                                <input type="file" class="form-control" id="motorcycleMainPhoto" name="MainPhotoFile" accept="image/*">
+                                <small class="form-text text-muted">Upload a new photo to replace the current one.</small>
+                            </div>
+
+
+                            <div class="col-12 mb-4">
+                                <label class="form-label d-block">Additional Photos</label>
+
+                                <div id="existingPhotosContainer" class="d-flex flex-wrap mb-3">
+                                    @{
+                                        string imageVirtualPath = "/UcleAutoPhotos/";
+                                    }
+                                    @if (Model.AdditionalPhotos != null && Model.AdditionalPhotos.Any())
+                                    {
+                                        foreach (var photoName in Model.AdditionalPhotos)
+                                        {
+                                            <div class="additional-photo-thumbnail" data-photo-name="@photoName">
+                                                <img src="@(imageVirtualPath + photoName)" alt="Additional Photo" />
+                                                <span class="delete-photo" data-photo-name="@photoName" title="Remove photo">&times;</span>
+                                                @Html.Hidden("ExistingAdditionalPhotoFiles", photoName)
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">No additional photos uploaded yet.</p>
+                                    }
+                                </div>
+
+                                <div id="newPhotoInputs">
+                                    <label class="form-label mt-3">Add New Additional Photos</label>
+                                    <div class="mb-2 new-photo-input">
+                                        <input type="file" class="form-control" name="AdditionalPhotoFiles" accept="image/*">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="addMorePhotosBtn">Add More Photos</button>
                             </div>
 
                             <div class="col-12 mt-4">
@@ -153,10 +251,12 @@
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleComfortFeatures.Windshield" value="true" id="motorcycleComfortWindshield" @(Model.MotorcycleComfortFeatures?.Windshield == true ? "checked" : "")>
                                                 <label class="form-check-label" for="motorcycleComfortWindshield">Windshield</label>
+                                                @Html.Hidden("MotorcycleComfortFeatures.Windshield", false)
                                             </div>
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleComfortFeatures.ElectricStarter" value="true" id="motorcycleComfortElectricStarter" @(Model.MotorcycleComfortFeatures?.ElectricStarter == true ? "checked" : "")>
                                                 <label class="form-check-label" for="motorcycleComfortElectricStarter">Electric Starter</label>
+                                                @Html.Hidden("MotorcycleComfortFeatures.ElectricStarter", false)
                                             </div>
                                         </div>
 
@@ -165,6 +265,7 @@
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleSafetyFeatures.ABS" value="true" id="motorcycleSafetyABS" @(Model.MotorcycleSafetyFeatures?.ABS == true ? "checked" : "")>
                                                 <label class="form-check-label" for="motorcycleSafetyABS">ABS</label>
+                                                @Html.Hidden("MotorcycleSafetyFeatures.ABS", false)
                                             </div>
                                         </div>
 
@@ -173,10 +274,16 @@
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="MotorcycleOtherFeatures.LuggageRack" value="true" id="motorcycleOtherLuggageRack" @(Model.MotorcycleOtherFeatures?.LuggageRack == true ? "checked" : "")>
                                                 <label class="form-check-label" for="motorcycleOtherLuggageRack">Luggage Rack</label>
+                                                @Html.Hidden("MotorcycleOtherFeatures.LuggageRack", false)
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="col-md-6 mb-3 form-check d-flex align-items-center">
+                                <input type="checkbox" class="form-check-input me-2" id="AlreadySold" value="true" name="IsSold" @(Model.IsSold ? "checked" : "")>
+                                <label class="form-check-label" for="AlreadySold"> Already Sold </label>
+                                @Html.Hidden("IsSold", false)
                             </div>
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -190,42 +297,45 @@
 </div>
 
 @section scripts {
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        //$(document).ready(function () {
-        //    $('#editMotorcycleForm').on('submit', function (e) {
-        //        e.preventDefault();
-
-        //        var formData = new FormData(this);
-
-        //        $.ajax({
-        //            url: $(this).attr('action'),
-        //            type: 'POST',
-        //            data: formData,
-        //            processData: false,
-        //            contentType: false,
-        //            success: function (response) {
-        //                if (response.success) {
-        //                    alert('Motorcycle details updated successfully!');
-        //                    window.location.href = '/Home/Index';
-        //                } else {
-        //                    alert(response.message || 'Error updating car details.');
-        //                }
-        //            },
-        //            error: function (xhr, status, error) {
-        //                console.error("AJAX error:", status, error);
-        //                alert('Server error: ' + (xhr.responseJSON ? xhr.responseJSON.message : error) + '. Please try again later.');
-        //            }
-        //        });
-        //    });
-        //});
-
+        // Ensure all JavaScript runs after the DOM is fully loaded
         $(document).ready(function () {
-            var initialMake = '@Model.Make';
-            var initialModel = '@Model.Model';
+            // ===========================================
+            // Form Submission (editMotorcycleForm)
+            // ===========================================
+            $('#editMotorcycleForm').on('submit', function (e) {
+                e.preventDefault(); // Prevent default form submission
 
-            // Function to load makes for Motorcycle
+                var formData = new FormData(this); // Create FormData object for file uploads
+
+                $.ajax({
+                    url: $(this).attr('action'), // Get the action URL from the form
+                    type: 'POST', // HTTP method
+                    data: formData, // Form data including files
+                    processData: false, // Important: tell jQuery not to process the data
+                    contentType: false, // Important: tell jQuery not to set content type
+                    success: function (response) {
+                        if (response.success) {
+                            alert('Motorcycle details updated successfully!');
+                            window.location.href = '/Home/Index'; // Redirect on success
+                        } else {
+                            alert(response.message || 'Error updating motorcycle details.'); // Show error message
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", status, error, xhr); // Log detailed error
+                        alert('Server error: ' + (xhr.responseJSON ? xhr.responseJSON.message : error) + '. Please try again later.');
+                    }
+                });
+            });
+
+            // ===========================================
+            // Make/Model Dropdown Logic for Motorcycles
+            // ===========================================
+            var initialMake = '@Model.Make'; // Get initial Make from Model
+            var initialModel = '@Model.Model'; // Get initial Model from Model
+
+            // Fetch and populate motorcycle makes dropdown
             var getMotorcycleMakesUrl = '@Url.Action("GetMotorcycleMakes", "Admin")';
             $.getJSON(getMotorcycleMakesUrl, function (data) {
                 var $motorcycleMake = $('#motorcycleMake');
@@ -234,27 +344,30 @@
                     $motorcycleMake.append($('<option>', {
                         value: item.MakeName,
                         text: item.MakeName,
-                        selected: isSelected
+                        selected: isSelected // Set selected if it matches initial make
                     }));
                 });
+                // If an initial make is present, load its models
                 if (initialMake) {
                     loadMotorcycleModels(initialMake, initialModel);
                 } else {
+                    // Otherwise, disable the model dropdown
                     $('#motorcycleModel').prop('disabled', true);
                 }
             }).fail(function (jqXHR, textStatus, errorThrown) {
                 console.error("Error fetching motorcycle makes:", textStatus, errorThrown, jqXHR.responseText);
             });
 
-            // Function to load models for Motorcycle
+            // Function to load models for a given motorcycle make
             function loadMotorcycleModels(makeName, selectedModel) {
                 var $motorcycleModel = $('#motorcycleModel');
+                // Clear existing options and add default "Choose Model"
                 $motorcycleModel.empty().append($('<option>', {
                     value: '',
                     text: 'Choose Model'
-                })).prop('disabled', true);
+                })).prop('disabled', true); // Disable until models are loaded
 
-                if (makeName) {
+                if (makeName) { // Only load if a make is selected
                     var getMotorcycleModelsUrl = '@Url.Action("GetMotorcycleModels", "Admin")';
                     $.getJSON(getMotorcycleModelsUrl, { MakeName: makeName }, function (data) {
                         $.each(data, function (i, item) {
@@ -262,49 +375,57 @@
                             $motorcycleModel.append($('<option>', {
                                 value: item.ModelName,
                                 text: item.ModelName,
-                                selected: isSelected
+                                selected: isSelected // Set selected if it matches initial model
                             }));
                         });
-                        $motorcycleModel.prop('disabled', false);
+                        $motorcycleModel.prop('disabled', false); // Enable model dropdown
                     }).fail(function (jqXHR, textStatus, errorThrown) {
                         console.error("Error loading models for make '" + makeName + "':", textStatus, errorThrown, jqXHR.responseText);
                     });
                 }
             }
 
-            // Event listener for Motorcycle Make change
+            // Event listener for Motorcycle Make dropdown change
             $('#motorcycleMake').change(function () {
                 var makeName = $(this).val();
-                loadMotorcycleModels(makeName, null);
+                loadMotorcycleModels(makeName, null); // Load models, no pre-selected model on change
             });
 
-            // Form submission handler for Edit Motorcycle
-            $('#editMotorcycleForm').on('submit', function (e) {
-                e.preventDefault();
 
-                var formData = new FormData(this);
 
-                $.ajax({
-                    url: $(this).attr('action'),
-                    type: 'POST',
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function (response) {
-                        if (response.success) {
-                            alert('Motorcycle details updated successfully!');
-                            window.location.href = '/Home/Index'; // Redirect after success
-                        } else {
-                            alert(response.message || 'Error updating motorcycle details.');
-                        }
-                    },
-                    error: function (xhr, status, error) {
-                        console.error("AJAX error:", status, error);
-                        alert('Server error: ' + (xhr.responseJSON ? xhr.responseJSON.message : error) + '. Please try again later.');
-                    }
-                });
+            // Example for IsSold (if it's a direct property on Model)
+            $('input[name="IsSold"]').on('change', function () {
+                // Find the next hidden input with the same name and set its value
+                $(this).next('input[type="hidden"][name="IsSold"]').val($(this).is(':checked') ? 'true' : 'false');
             });
-        });
+
+
+            $('#addMorePhotosBtn').on('click', function () {
+                var newPhotoInputHtml = `
+                    <div class="mb-2 new-photo-input">
+                        <input type="file" class="form-control" name="AdditionalPhotoFiles" accept="image/*">
+                        <button type="button" class="btn btn-sm btn-danger remove-new-photo mt-1">Remove</button>
+                    </div>
+                `;
+                $('#newPhotoInputs').append(newPhotoInputHtml); // Append to the container for new inputs
+            });
+
+            // Event listener for removing newly added photo input fields
+            $(document).on('click', '.remove-new-photo', function () {
+                $(this).closest('.new-photo-input').remove(); // Remove the parent div containing the input and button
+            });
+
+            // Event listener for removing existing additional photos
+            $(document).on('click', '.delete-photo', function () {
+                var $thumbnail = $(this).closest('.additional-photo-thumbnail');
+                var photoName = $thumbnail.data('photo-name'); // Get the photo name from data attribute
+
+                if (confirm('Are you sure you want to remove this photo?')) {
+                    $thumbnail.remove(); // Visually remove the thumbnail from the DOM
+
+                }
+            });
+
+        }); // End of $(document).ready
     </script>
 }
-

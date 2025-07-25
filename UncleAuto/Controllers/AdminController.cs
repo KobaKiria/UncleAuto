@@ -262,8 +262,8 @@ namespace UncleAuto.Controllers
         public JsonResult UpdateCar(
         Vehicle car,
         HttpPostedFileBase MainPhotoFile,
-        IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles, // New files to upload
-        List<string> ExistingAdditionalPhotoFiles // Names of photos that were NOT deleted from the UI
+        IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles,
+        List<string> ExistingAdditionalPhotoFiles 
     )
         {
             try
@@ -363,36 +363,104 @@ namespace UncleAuto.Controllers
             motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(VehicleId);
             motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(VehicleId);
             motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(VehicleId);
+            motorcycle.AdditionalPhotos = _vehicleRepository.GetAdditionalPhotos(VehicleId);
 
             return View(motorcycle);
         }
         
-        public ActionResult UpdateMotorcycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile)
+        public ActionResult UpdateMotorcycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile,
+        IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles,
+        List<string> ExistingAdditionalPhotoFiles)
         {
             try
             {
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                string uploadFolderPath = Server.MapPath("~/UcleAutoPhotos/");
+
+                if (!Directory.Exists(uploadFolderPath))
+                {
+                    Directory.CreateDirectory(uploadFolderPath);
+                }
+
                 if (MainPhotoFile != null && MainPhotoFile.ContentLength > 0)
                 {
-                    string fileName = Path.GetFileName(MainPhotoFile.FileName);
-                    string uploadPath = Server.MapPath("~/UcleAutoPhotos/");
-
-                    if (!Directory.Exists(uploadPath))
+                    string mainPhotoExtension = Path.GetExtension(MainPhotoFile.FileName)?.ToLower();
+                    if (!allowedExtensions.Contains(mainPhotoExtension))
                     {
-                        Directory.CreateDirectory(uploadPath);
+                        return Json(new { success = false, message = "Only JPG and PNG formats are allowed for main photo." });
                     }
 
-                    string filePath = Path.Combine(uploadPath, fileName);
+                    if (!string.IsNullOrEmpty(motorcycle.MainPhoto))
+                    {
+                        string oldMainPhotoPath = Path.Combine(uploadFolderPath, motorcycle.MainPhoto);
+                        if (System.IO.File.Exists(oldMainPhotoPath))
+                        {
+                            System.IO.File.Delete(oldMainPhotoPath);
+                        }
+                    }
 
-                    MainPhotoFile.SaveAs(filePath);
-                    motorcycle.MainPhoto = fileName;
+                    string newMainFileName = Guid.NewGuid().ToString() + mainPhotoExtension;
+                    string newMainFilePath = Path.Combine(uploadFolderPath, newMainFileName);
+                    MainPhotoFile.SaveAs(newMainFilePath);
+                    motorcycle.MainPhoto = newMainFileName;
                 }
-                _vehicleRepository.UpdateMotorcycle(motorcycle);
-                return Json(new { success = true, message = "Vehicle Updated Successfully." });
+
+
+                bool updateResult = _vehicleRepository.UpdateMotorcycle(motorcycle);
+                bool updatePhotosResult = true;
+
+                var currentPhotosInDb = _vehicleRepository.GetAdditionalPhotos(motorcycle.Id) ?? new List<string>();
+
+                var photosToKeepFromUI = ExistingAdditionalPhotoFiles ?? new List<string>();
+
+                var photosToDelete = currentPhotosInDb.Except(photosToKeepFromUI).ToList();
+
+                foreach (var photoNameToDelete in photosToDelete)
+                {
+                    string filePathToDelete = Path.Combine(uploadFolderPath, photoNameToDelete);
+                    if (System.IO.File.Exists(filePathToDelete))
+                    {
+                        System.IO.File.Delete(filePathToDelete);
+                    }
+
+                    updatePhotosResult = _vehicleRepository.DeleteAdditionalPhoto(motorcycle.Id, photoNameToDelete);
+                }
+
+                if (!updateResult && !updatePhotosResult)
+                {
+                    return Json(new { success = false, message = "Could not update motorcycle details in the database." });
+                }
+
+
+                if (AdditionalPhotoFiles != null && AdditionalPhotoFiles.Any())
+                {
+                    foreach (var file in AdditionalPhotoFiles)
+                    {
+                        if (file != null && file.ContentLength > 0)
+                        {
+                            string additionalPhotoExtension = Path.GetExtension(file.FileName)?.ToLower();
+                            if (!allowedExtensions.Contains(additionalPhotoExtension))
+                            {
+                                continue;
+                            }
+
+                            string newAdditionalFileName = Guid.NewGuid().ToString() + additionalPhotoExtension;
+                            string newAdditionalFilePath = Path.Combine(uploadFolderPath, newAdditionalFileName);
+
+                            file.SaveAs(newAdditionalFilePath);
+                            _vehicleRepository.AddAdditionalPhoto(motorcycle.Id, newAdditionalFileName);
+                        }
+                    }
+                }
+
+                return Json(new { success = true, message = "Vehicle updated successfully." });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                Console.WriteLine($"Error during UpdateMotorcycle: {ex.Message} - StackTrace: {ex.StackTrace}");
+                return Json(new { success = false, message = "An error occurred: " + ex.Message });
             }
         }
+
     }
 }

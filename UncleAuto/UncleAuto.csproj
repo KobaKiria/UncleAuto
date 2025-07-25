@@ -239,6 +239,12 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\lightbox2\css\lightbox.css" />
+    <Content Include="Content\lightbox2\css\lightbox.min.css" />
+    <Content Include="Content\lightbox2\images\close.png" />
+    <Content Include="Content\lightbox2\images\loading.gif" />
+    <Content Include="Content\lightbox2\images\next.png" />
+    <Content Include="Content\lightbox2\images\prev.png" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -261,6 +267,10 @@
     <Content Include="Scripts\jquery.validate.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\lightbox2\js\lightbox-plus-jquery.js" />
+    <Content Include="Scripts\lightbox2\js\lightbox-plus-jquery.min.js" />
+    <Content Include="Scripts\lightbox2\js\lightbox.js" />
+    <Content Include="Scripts\lightbox2\js\lightbox.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
@@ -288,6 +298,8 @@
     <Content Include="Views\Admin\EditCarDetails.cshtml" />
     <Content Include="Views\Admin\EditMotorcycleDetails.cshtml" />
     <Content Include="Views\Home\_VehicleListPartial.cshtml" />
+    <Content Include="Scripts\lightbox2\js\lightbox-plus-jquery.min.map" />
+    <Content Include="Scripts\lightbox2\js\lightbox.min.map" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
