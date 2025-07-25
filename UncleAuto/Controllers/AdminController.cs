@@ -253,35 +253,106 @@ namespace UncleAuto.Controllers
             car.CarMultimediaFeatures = _vehicleRepository.GetCarMultimediaByCarId(VehicleId);
             car.CarSafetyFeatures = _vehicleRepository.GetCarSafetyByCarId(VehicleId);
             car.CarOtherFeatures = _vehicleRepository.GetCarOtherFeaturesByCarId(VehicleId);
+            car.AdditionalPhotos = _vehicleRepository.GetAdditionalPhotos(VehicleId);
+
             return View(car);
         }
 
-        public ActionResult UpdateCar(Vehicle car, HttpPostedFileBase MainPhotoFile)
+        [HttpPost]
+        public JsonResult UpdateCar(
+        Vehicle car,
+        HttpPostedFileBase MainPhotoFile,
+        IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles, // New files to upload
+        List<string> ExistingAdditionalPhotoFiles // Names of photos that were NOT deleted from the UI
+    )
         {
             try
             {
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                string uploadFolderPath = Server.MapPath("~/UcleAutoPhotos/");
+
+                if (!Directory.Exists(uploadFolderPath))
+                {
+                    Directory.CreateDirectory(uploadFolderPath);
+                }
+
                 if (MainPhotoFile != null && MainPhotoFile.ContentLength > 0)
                 {
-                    string fileName = Path.GetFileName(MainPhotoFile.FileName);
-                    string uploadPath = Server.MapPath("~/UcleAutoPhotos/");
-
-                    if (!Directory.Exists(uploadPath))
+                    string mainPhotoExtension = Path.GetExtension(MainPhotoFile.FileName)?.ToLower();
+                    if (!allowedExtensions.Contains(mainPhotoExtension))
                     {
-                        Directory.CreateDirectory(uploadPath);
+                        return Json(new { success = false, message = "Only JPG and PNG formats are allowed for main photo." });
                     }
 
-                    string filePath = Path.Combine(uploadPath, fileName);
+                    if (!string.IsNullOrEmpty(car.MainPhoto))
+                    {
+                        string oldMainPhotoPath = Path.Combine(uploadFolderPath, car.MainPhoto);
+                        if (System.IO.File.Exists(oldMainPhotoPath))
+                        {
+                            System.IO.File.Delete(oldMainPhotoPath);
+                        }
+                    }
 
-                    MainPhotoFile.SaveAs(filePath);
-                    car.MainPhoto = fileName;
+                    string newMainFileName = Guid.NewGuid().ToString() + mainPhotoExtension;
+                    string newMainFilePath = Path.Combine(uploadFolderPath, newMainFileName);
+                    MainPhotoFile.SaveAs(newMainFilePath);
+                    car.MainPhoto = newMainFileName; 
                 }
-                _vehicleRepository.UpdateCar(car);
-                    return Json(new { success = true, message = "Vehicle Updated Successfully." });
+
+
+                bool updateResult = _vehicleRepository.UpdateCar(car);
+                bool updatePhotosResult = true;
+
+                var currentPhotosInDb = _vehicleRepository.GetAdditionalPhotos(car.Id) ?? new List<string>();
+
+                var photosToKeepFromUI = ExistingAdditionalPhotoFiles ?? new List<string>();
+
+                var photosToDelete = currentPhotosInDb.Except(photosToKeepFromUI).ToList();
+
+                foreach (var photoNameToDelete in photosToDelete)
+                {
+                    string filePathToDelete = Path.Combine(uploadFolderPath, photoNameToDelete);
+                    if (System.IO.File.Exists(filePathToDelete))
+                    {
+                        System.IO.File.Delete(filePathToDelete);
+                    }
+
+                    updatePhotosResult = _vehicleRepository.DeleteAdditionalPhoto(car.Id, photoNameToDelete);
+                }
+
+                if (!updateResult && !updatePhotosResult)
+                {
+                    return Json(new { success = false, message = "Could not update car details in the database." });
+                }
+
                 
+                if (AdditionalPhotoFiles != null && AdditionalPhotoFiles.Any())
+                {
+                    foreach (var file in AdditionalPhotoFiles)
+                    {
+                        if (file != null && file.ContentLength > 0)
+                        {
+                            string additionalPhotoExtension = Path.GetExtension(file.FileName)?.ToLower();
+                            if (!allowedExtensions.Contains(additionalPhotoExtension))
+                            {
+                                continue;
+                            }
+
+                            string newAdditionalFileName = Guid.NewGuid().ToString() + additionalPhotoExtension;
+                            string newAdditionalFilePath = Path.Combine(uploadFolderPath, newAdditionalFileName);
+
+                            file.SaveAs(newAdditionalFilePath);
+                            _vehicleRepository.AddAdditionalPhoto(car.Id, newAdditionalFileName);
+                        }
+                    }
                 }
+
+                return Json(new { success = true, message = "Vehicle updated successfully." });
+            }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                Console.WriteLine($"Error during UpdateCar: {ex.Message} - StackTrace: {ex.StackTrace}");
+                return Json(new { success = false, message = "An error occurred: " + ex.Message });
             }
         }
 

@@ -213,7 +213,27 @@ namespace UncleAuto.Repository
                 catch (Exception ex)
                 {
                     Console.WriteLine($"Error adding additional photo for Vehicle ID {vehicleId}: {ex.Message}");
+                }
+            }
+        }
 
+        public bool  DeleteAdditionalPhoto(int vehicleId, string imageName)
+        {
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                try
+                {
+                    var m = new DynamicParameters();
+                    m.Add("VehicleID", vehicleId);
+                    m.Add("ImageName", imageName);
+
+                    var rowsAffected = connection.Execute("sp_DeleteAdditionalPhoto", m, commandType: CommandType.StoredProcedure);
+                    return rowsAffected > 0;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error deleting additional photo for Vehicle ID {vehicleId}: {ex.Message}");
+                    return false;
                 }
             }
         }
