@@ -134,8 +134,6 @@
             <form id="sortForm" action="@Url.Action("GetSoldVehicles", "Home")" method="get">
                 <input type="hidden" name="page" value="@Model.CurrentPage" id="currentPageInput" />
                 <select class="form-select form-select-sm" id="sortOptions" name="sortOrder" style="width: 200px;">
-                    <option value="date_desc" @(ViewBag.CurrentSortOrder == "date_desc" ? "selected" : "")>Newest First</option>
-                    <option value="date_asc" @(ViewBag.CurrentSortOrder == "date_asc" ? "selected" : "")>Oldest First</option>
                     <option value="price_asc" @(ViewBag.CurrentSortOrder == "price_asc" ? "selected" : "")>Price: Low to High</option>
                     <option value="price_desc" @(ViewBag.CurrentSortOrder == "price_desc" ? "selected" : "")>Price: High to Low</option>
                 </select>
