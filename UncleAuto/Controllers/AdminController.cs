@@ -80,7 +80,7 @@ namespace UncleAuto.Controllers
 
                 string newFileName = Guid.NewGuid().ToString() + extension;
 
-                string uploadPath = ConfigurationManager.AppSettings["VehiclePhotoPath"];
+                string uploadPath = Server.MapPath(ConfigurationManager.AppSettings["VehiclePhotoPath"]);
                 if (!string.IsNullOrWhiteSpace(uploadPath))
                 {
                     MainPhotoFile.InputStream.Position = 0;
@@ -178,7 +178,7 @@ namespace UncleAuto.Controllers
 
                 string newFileName = Guid.NewGuid().ToString() + extension;
 
-                string uploadPath = ConfigurationManager.AppSettings["VehiclePhotoPath"];
+                string uploadPath = Server.MapPath(ConfigurationManager.AppSettings["VehiclePhotoPath"]);
                 if (!string.IsNullOrWhiteSpace(uploadPath))
                 {
                     MainPhotoFile.InputStream.Position = 0;
