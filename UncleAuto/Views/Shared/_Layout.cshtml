@@ -62,6 +62,7 @@
                         <li class="nav-item">
                             @Html.ActionLink(
                                 "About Us",
+
                                 "About",
                                 "Home",
                                 new { area = "" },
@@ -90,15 +91,19 @@
                             </li>
                         }
                     </ul>
-
-                @if (Session["AdminId"] != null)
-                {
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
-                            @Html.ActionLink("Logout", "Logout", "Admin", new { area = "" }, new { @class = "nav-link" })
+                            <a class="nav-link text-white" href="tel:+19299208794">
+                                <i class="bi bi-phone me-1"></i> +1 929 920 8794
+                            </a>
                         </li>
+                        @if (Session["AdminId"] != null)
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Logout", "Logout", "Admin", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
                     </ul>
-                }
             </div>
         </div>
     </nav>
@@ -145,7 +150,6 @@
 </body>
 </html>
 
-@* თქვენი Custom CSS სტილები (inline style-ის ნაცვლად) *@
 <style>
     :root {
         --bs-primary: #1A2A3A;
