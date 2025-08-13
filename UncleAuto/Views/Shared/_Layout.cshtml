@@ -47,46 +47,49 @@
                             new { @class = "nav-link" + (currentController == "Home" && currentAction == "Index" ? " active" : "") }
                         )
                     </li>
-                    <li class="nav-item">
-                        @Html.ActionLink(
-                            "Sold Cars",
-                            "GetSoldVehicles",
-                            "Home",
-                            new { area = "" },
-                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "GetSoldVehicles" ? " active" : "") }
-                        )
-                    </li>
-                    <li class="nav-item">
-                        @Html.ActionLink(
-                            "About Us",
-                            "About",
-                            "Home",
-                            new { area = "" },
-                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "About" ? " active" : "") }
-                        )
-                    </li>
-                    <li class="nav-item">
-                        @Html.ActionLink(
-                            "Contact",
-                            "Contact",
-                            "Home",
-                            new { area = "" },
-                            new { @class = "nav-link" + (currentController == "Home" && currentAction == "Contact" ? " active" : "") }
-                        )
-                    </li>
                     @if (Session["AdminId"] != null)
                     {
                         <li class="nav-item">
                             @Html.ActionLink(
-                                "Add Vehicle",
-                                "Admin",
-                                "Admin",
-                                new { area = "" },
-                                new { @class = "nav-link" + (currentController == "Admin" && currentAction == "Admin" ? " active" : "") }
-                            )
+                                 "Sold Cars",
+                                 "GetSoldVehicles",
+                                 "Home",
+                                 new { area = "" },
+                                 new { @class = "nav-link" + (currentController == "Home" && currentAction == "GetSoldVehicles" ? " active" : "") }
+                             )
                         </li>
                     }
-                </ul>
+                        <li class="nav-item">
+                            @Html.ActionLink(
+                                "About Us",
+                                "About",
+                                "Home",
+                                new { area = "" },
+                                new { @class = "nav-link" + (currentController == "Home" && currentAction == "About" ? " active" : "") }
+                            )
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink(
+                                "Contact",
+                                "Contact",
+                                "Home",
+                                new { area = "" },
+                                new { @class = "nav-link" + (currentController == "Home" && currentAction == "Contact" ? " active" : "") }
+                            )
+                        </li>
+                        @if (Session["AdminId"] != null)
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink(
+                                    "Add Vehicle",
+                                    "Admin",
+                                    "Admin",
+                                    new { area = "" },
+                                    new { @class = "nav-link" + (currentController == "Admin" && currentAction == "Admin" ? " active" : "") }
+                                )
+                            </li>
+                        }
+                    </ul>
 
                 @if (Session["AdminId"] != null)
                 {

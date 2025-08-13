@@ -1,9 +1,40 @@
 ﻿@{
-    ViewBag.Title = "About";
+    ViewBag.Title = "About Us";
 }
-<main aria-labelledby="title">
-    <h2 id="title">@ViewBag.Title.</h2>
-    <h3>@ViewBag.Message</h3>
 
-    <p>Use this area to provide additional information.</p>
+<main aria-labelledby="title" class="container my-5">
+    <h2 id="title" class="text-center mb-4">@ViewBag.Title</h2>
+
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <p>
+                <strong>PNA Auto LLC</strong>, founded in February 2021, is a New Jersey–based auto dealership serving customers both in the United States and overseas.
+                Our mission is simple: <strong>to offer quality vehicles at fair and competitive prices</strong>.
+            </p>
+
+            <p>
+                We specialize in selling both fully operational vehicles and damaged cars — perfect for those
+                looking for affordable options or restoration projects. Every vehicle listed on our website is owned
+                directly by our company, ensuring that you see accurate descriptions and real photos.
+            </p>
+
+            <p>
+                Our lot is located in New Jersey
+                (<a href="https://share.google/QG1QYcPi3FhigZf4Y" target="_blank">View on map</a>),
+                from where we ship vehicles nationwide and internationally.
+            </p>
+
+            <p>
+                <em>
+                    At PNA Auto LLC, we value transparency, trust, and customer satisfaction above all.
+                    Whether you're buying locally or from abroad, we strive to make your car-buying experience
+                    simple, honest, and hassle-free.
+                </em>
+            </p>
+        </div>
+
+        @*<div class="col-md-6 text-center">
+            <img src="~/images/about_us_parking.jpg" alt="PNA Auto LLC Parking Lot" class="img-fluid rounded shadow">
+        </div>*@
+    </div>
 </main>
