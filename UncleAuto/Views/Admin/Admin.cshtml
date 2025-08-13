@@ -350,6 +350,12 @@
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
+                                <label for="motorcycleModel" class="form-label">Model</label>
+                                <select class="form-control" id="motorcycleModel" name="Model" disabled required>
+                                    <option value="">აირჩიე მოდელი</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
                                 <label for="motorcycleFuelType" class="form-label">Fuel Type</label>
                                 <select class="form-select" id="motorcycleFuelType" name="FuelType" required>
                                     @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
@@ -358,12 +364,7 @@
                                     }
                                 </select>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="motorcycleModel" class="form-label">Model</label>
-                                <select class="form-control" id="motorcycleModel" name="Model" disabled required>
-                                    <option value="">აირჩიე მოდელი</option>
-                                </select>
-                            </div>
+
                             <div class="col-md-6 mb-3">
                                 <label for="motorcycleCylinders" class="form-label">Cylinders</label>
                                 <input type="number" class="form-control" id="motorcycleCylinders" name="Cylinders">
