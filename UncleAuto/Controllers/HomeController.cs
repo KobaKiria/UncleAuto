@@ -49,6 +49,9 @@ namespace UncleAuto.Controllers
 
         public ActionResult GetSoldVehicles(string sortOrder, int page = 1)
         {
+            if (string.IsNullOrEmpty(sortOrder))
+                sortOrder = "soldDate_desc"; 
+
             int pageSize = 10;
 
             var result  = _vehicleRepository.GetSoldVehicles(page, pageSize, sortOrder);

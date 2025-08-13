@@ -130,12 +130,21 @@
             <div>
                 <label class="form-label mb-0 me-1">Sort by:</label>
             </div>
-            @* სორტირების ფორმა - ჩვეულებრივი GET მოთხოვნა *@
             <form id="sortForm" action="@Url.Action("GetSoldVehicles", "Home")" method="get">
                 <input type="hidden" name="page" value="@Model.CurrentPage" id="currentPageInput" />
                 <select class="form-select form-select-sm" id="sortOptions" name="sortOrder" style="width: 200px;">
-                    <option value="price_asc" @(ViewBag.CurrentSortOrder == "price_asc" ? "selected" : "")>Price: Low to High</option>
-                    <option value="price_desc" @(ViewBag.CurrentSortOrder == "price_desc" ? "selected" : "")>Price: High to Low</option>
+                    <option value="soldDate_asc" @(ViewBag.CurrentSortOrder == "soldDate_asc" ? "selected" : "")>
+                        Sold Date: Oldest first
+                    </option>
+                    <option value="soldDate_desc" @(ViewBag.CurrentSortOrder == "soldDate_desc" ? "selected" : "")>
+                        Sold Date: Newest First
+                    </option>
+                    <option value="price_asc" @(ViewBag.CurrentSortOrder == "price_asc" ? "selected" : "")>
+                        Price: Low to High
+                    </option>
+                    <option value="price_desc" @(ViewBag.CurrentSortOrder == "price_desc" ? "selected" : "")>
+                        Price: High to Low
+                    </option>
                 </select>
             </form>
         </div>
