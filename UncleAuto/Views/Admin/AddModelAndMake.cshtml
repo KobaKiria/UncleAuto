@@ -1,0 +1,299 @@
+﻿@{
+    ViewBag.Title = "AddModelAndMake";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    .card {
+        border-radius: 0.75rem;
+        border: 1px solid #dee2e6;
+    }
+
+    .card-header {
+        background-color: #1A2A3A;
+        color: white;
+        border-bottom: 1px solid #1A2A3A;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+        font-weight: bold;
+        font-size: 1.25rem;
+        padding: 1rem 1.5rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+        background-color: #ffffff;
+    }
+
+    .container.my-4 {
+        max-width: 1200px;
+    }
+</style>
+
+<div class="container my-4">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    Add Car Make
+                </div>
+                <div class="card-body">
+                    <form id="addCarMakeForm" action="/Admin/AddCarMake" method="post">
+                        <div class="mb-3">
+                            <label for="carMakeName" class="form-label">Make Name</label>
+                            <input type="text" class="form-control" id="carMakeName" name="MakeName" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    Add Car Model
+                </div>
+                <div class="card-body">
+                    <form id="addCarModelForm" action="/Admin/AddCarModel" method="post">
+                        <div class="mb-3">
+                            <label for="carMakeForModel" class="form-label">Select Make</label>
+                            <select class="form-select" id="carMakeForModel" name="MakeId" required>
+                                <option value="">-- Choose Make --</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="carModelName" class="form-label">Model Name</label>
+                            <input type="text" class="form-control" id="carModelName" name="CarModel" disabled required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mt-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    Add Motorcycle Make
+                </div>
+                <div class="card-body">
+                    <form id="addMotorcycleMakeForm" action="/Admin/AddMotorcycleMake" method="post">
+                        <div class="mb-3">
+                            <label for="motorcycleMakeName" class="form-label">Make Name</label>
+                            <input type="text" class="form-control" id="motorcycleMakeName" name="MakeName" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mt-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    Add Motorcycle Model
+                </div>
+                <div class="card-body">
+                    <form id="addMotorcycleModelForm" action="/Admin/AddMotorcycleModel" method="post">
+                        <div class="mb-3">
+                            <label for="motorcycleMakeForModel" class="form-label">Select Make</label>
+                            <select class="form-select" id="motorcycleMakeForModel" name="MakeId" required>
+                                <option value="">-- Choose Make --</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="motorcycleModelName" class="form-label">Model Name</label>
+                            <input type="text" class="form-control" id="motorcycleModelName" name="MotorcycleModel" disabled required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Function to load car makes for the "Add Car Model" dropdown
+            function loadCarMakesForModel() {
+                var carMakeForModelDropdown = $('#carMakeForModel');
+                carMakeForModelDropdown.empty().append($('<option>', {
+                    value: '',
+                    text: '-- Choose Make --'
+                }));
+
+                $.getJSON('@Url.Action("GetCarMakes", "Admin")', function (data) {
+                    $.each(data, function (i, item) {
+                        carMakeForModelDropdown.append($('<option>', {
+                            value: item.MakeId, // Use MakeId as value
+                            text: item.MakeName
+                        }));
+                    });
+                }).fail(function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error fetching car makes for model dropdown:", textStatus, errorThrown, jqXHR.responseText);
+                });
+            }
+
+            // Function to load motorcycle makes for the "Add Motorcycle Model" dropdown
+            function loadMotorcycleMakesForModel() {
+                var motorcycleMakeForModelDropdown = $('#motorcycleMakeForModel');
+                motorcycleMakeForModelDropdown.empty().append($('<option>', {
+                    value: '',
+                    text: '-- Choose Make --'
+                }));
+
+                $.getJSON('@Url.Action("GetMotorcycleMakes", "Admin")', function (data) {
+                    $.each(data, function (i, item) {
+                        motorcycleMakeForModelDropdown.append($('<option>', {
+                            value: item.MakeId, // Use MakeId as value
+                            text: item.MakeName
+                        }));
+                    });
+                }).fail(function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error fetching motorcycle makes for model dropdown:", textStatus, errorThrown, jqXHR.responseText);
+                });
+            }
+
+            // Initial load of makes for both model dropdowns
+            loadCarMakesForModel();
+            loadMotorcycleMakesForModel();
+
+            // Enable/disable car model input based on car make selection
+            $('#carMakeForModel').change(function () {
+                var selectedMakeId = $(this).val();
+                if (selectedMakeId) {
+                    $('#carModelName').prop('disabled', false);
+                } else {
+                    $('#carModelName').val('').prop('disabled', true);
+                }
+            });
+
+            // Enable/disable motorcycle model input based on motorcycle make selection
+            $('#motorcycleMakeForModel').change(function () {
+                var selectedMakeId = $(this).val();
+                if (selectedMakeId) {
+                    $('#motorcycleModelName').prop('disabled', false);
+                } else {
+                    $('#motorcycleModelName').val('').prop('disabled', true);
+                }
+            });
+
+            // Add Car Make Form Submission
+            $('#addCarMakeForm').on('submit', function (e) {
+                e.preventDefault();
+                var makeName = $('#carMakeName').val();
+
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: { carMake: makeName },
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message);
+                            $('#carMakeName').val('');
+                            loadCarMakesForModel(); // Reload makes dropdown after adding a new make
+                        } else {
+                            alert(response.message || 'Error adding car make.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", status, error, xhr.responseText);
+                        alert('Server error. Please try again later.');
+                    }
+                });
+            });
+
+            // Add Car Model Form Submission
+            $('#addCarModelForm').on('submit', function (e) {
+                e.preventDefault();
+                var makeId = $('#carMakeForModel').val();
+                var carModel = $('#carModelName').val();
+
+                if (!makeId) {
+                    alert('Please select a make.');
+                    return;
+                }
+
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: { makeID: makeId, carModel: carModel }, // Parameter names should match controller action
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message || 'Car model added successfully.');
+                            $('#carModelName').val(''); // Clear the model input field
+                            // Optionally, you might want to refresh the model dropdown if it was in use
+                        } else {
+                            alert(response.message || 'Error adding car model.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", status, error, xhr.responseText);
+                        alert('Server error. Please try again later.');
+                    }
+                });
+            });
+
+            // Add Motorcycle Make Form Submission
+            $('#addMotorcycleMakeForm').on('submit', function (e) {
+                e.preventDefault();
+                var makeName = $('#motorcycleMakeName').val();
+
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: { motorcycleMake: makeName },
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message || 'Motorcycle make added successfully.');
+                            $('#motorcycleMakeName').val('');
+                            loadMotorcycleMakesForModel(); // Reload makes dropdown after adding a new make
+                        } else {
+                            alert(response.message || 'Error adding motorcycle make.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", status, error, xhr.responseText);
+                        alert('Server error. Please try again later.');
+                    }
+                });
+            });
+
+            // Add Motorcycle Model Form Submission
+            $('#addMotorcycleModelForm').on('submit', function (e) {
+                e.preventDefault();
+                var makeId = $('#motorcycleMakeForModel').val();
+                var motorcycleModel = $('#motorcycleModelName').val();
+
+                if (!makeId) {
+                    alert('Please select a make.');
+                    return;
+                }
+
+                $.ajax({
+                    url: $(this).attr('action'), // /Admin/AddMotorcycleModel
+                    type: 'POST',
+                    data: { makeID: makeId, motorcycleModel: motorcycleModel }, // Parameter names should match controller action
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message || 'Motorcycle model added successfully.');
+                            $('#motorcycleModelName').val(''); // Clear the model input field
+                        } else {
+                            alert(response.message || 'Error adding motorcycle model.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", status, error, xhr.responseText);
+                        alert('Server error. Please try again later.');
+                    }
+                });
+            });
+        });
+    </script>
+}

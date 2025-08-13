@@ -606,5 +606,80 @@ namespace UncleAuto.Repository
                 throw;
             }
         }
+
+        public void AddCarMake(string carMake)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+
+                    var m = new DynamicParameters();
+                    m.Add("carMake", carMake);
+
+                    connection.Execute("sp_AddCarMake", m, commandType: CommandType.StoredProcedure);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        public void AddMotorcycleMake(string motorcycleMake)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+
+                    var m = new DynamicParameters();
+                    m.Add("motorcycleMake", motorcycleMake);
+
+                    connection.Execute("sp_AddMotorcycleMake", m, commandType: CommandType.StoredProcedure);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        public void AddCarModel(int makeID, string carModel)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+
+                    var m = new DynamicParameters();
+                    m.Add("makeID", makeID);
+                    m.Add("carModel", carModel);
+
+                    connection.Execute("sp_AddCarModel", m, commandType: CommandType.StoredProcedure);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+        public void AddMotorcycleModel(int makeID, string motorcyclerModel)
+        {
+            try
+            {
+                using (IDbConnection connection = new SqlConnection(_connectionString))
+                {
+
+                    var m = new DynamicParameters();
+                    m.Add("makeID", makeID);
+                    m.Add("motorcyclerModel", motorcyclerModel);
+
+                    connection.Execute("sp_AddMotorcycleModel", m, commandType: CommandType.StoredProcedure);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
     }
 }

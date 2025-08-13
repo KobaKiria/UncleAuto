@@ -300,6 +300,7 @@
     <Content Include="Views\Home\_VehicleListPartial.cshtml" />
     <Content Include="Scripts\lightbox2\js\lightbox-plus-jquery.min.map" />
     <Content Include="Scripts\lightbox2\js\lightbox.min.map" />
+    <Content Include="Views\Admin\AddModelAndMake.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

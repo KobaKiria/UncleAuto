@@ -53,6 +53,11 @@ namespace UncleAuto.Controllers
             return View();
         }
 
+        public ActionResult AddModelAndMake()
+        {
+            return View();
+        }
+
         public ActionResult Logout()
         {
             Session.Clear();
@@ -460,6 +465,27 @@ namespace UncleAuto.Controllers
                 Console.WriteLine($"Error during UpdateMotorcycle: {ex.Message} - StackTrace: {ex.StackTrace}");
                 return Json(new { success = false, message = "An error occurred: " + ex.Message });
             }
+        }
+
+        public ActionResult AddCarMake(string carMake)
+        {
+            _vehicleRepository.AddCarMake(carMake);
+            return Json(new { success = true, message = "Car Make Added successfully." });
+        }
+        public ActionResult AddMotorcycleMake(string motorcycleMake)
+        {
+            _vehicleRepository.AddMotorcycleMake(motorcycleMake);
+            return Json(new { success = true, message = "Motorcycle Make Added successfully." });
+        }
+        public ActionResult AddCarModel(int makeID, string carModel)
+        {
+            _vehicleRepository.AddCarModel( makeID, carModel);
+            return Json(new { success = true, message = "Car Model Added successfully." });
+        }
+        public ActionResult AddMotorcycleModel(int makeID, string motorcycleModel)
+        {
+            _vehicleRepository.AddMotorcycleModel( makeID, motorcycleModel);
+            return Json(new { success = true, message = "Motorcycle Model Added successfully." });
         }
 
     }

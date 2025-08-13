@@ -51,7 +51,7 @@
                         <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Admin" ? "active" : "")" href="@Url.Action("Admin", "Admin")">Add Car / Motorcycle</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "AddModels" ? "active" : "")" href="@Url.Action("AddModels", "Admin")">Add Models / Makes</a>
+                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "AddModels" ? "active" : "")" href="@Url.Action("AddModelAndMake", "Admin")">Add Models / Makes</a>
                     </li>
                 </ul>
             </div>
