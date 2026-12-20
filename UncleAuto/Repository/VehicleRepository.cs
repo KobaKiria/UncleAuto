@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -63,7 +63,7 @@ namespace UncleAuto.Repository
             {
                 var m = new DynamicParameters();
                 m.Add("VehicleId", VehicleId);
-                return connection.Query<Vehicle>("GetCarById", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+                return WithMissingColumns(connection.Query<Vehicle>("GetCarById", m, commandType: CommandType.StoredProcedure).FirstOrDefault());
             }
         }
         public Vehicle GetMotorcycleById(int VehicleId)
@@ -72,8 +72,22 @@ namespace UncleAuto.Repository
             {
                 var m = new DynamicParameters();
                 m.Add("VehicleId", VehicleId);
-                return connection.Query<Vehicle>("GetMotorcycleById", m, commandType: CommandType.StoredProcedure).FirstOrDefault();
+                return WithMissingColumns(connection.Query<Vehicle>("GetMotorcycleById", m, commandType: CommandType.StoredProcedure).FirstOrDefault());
             }
+        }
+
+        /// <summary>The GetCarById/GetMotorcycleById procedures do not return IsSold and TransmissionType.</summary>
+        private Vehicle WithMissingColumns(Vehicle vehicle)
+        {
+            if (vehicle == null)
+                return null;
+            var state = GetVehicleState(vehicle.Id);
+            if (state != null)
+            {
+                vehicle.IsSold = state.IsSold;
+                vehicle.TransmissionType = state.TransmissionType;
+            }
+            return vehicle;
         }
 
         public CarComfort GetCarComfortFeatures(int VehicleId)
@@ -221,6 +235,14 @@ namespace UncleAuto.Repository
 
             }
 
+        }
+
+        /// <summary>Columns that GetCarById/GetMotorcycleById do not return: cover photo, sold flag, transmission (null if the vehicle does not exist).</summary>
+        public VehicleState GetVehicleState(int vehicleId)
+        {
+            using IDbConnection connection = new SqlConnection(_connectionString);
+            return connection.QueryFirstOrDefault<VehicleState>(
+                "SELECT MainPhoto, IsSold, TransmissionType FROM Vehicles WHERE Id = @vehicleId", new { vehicleId });
         }
 
         public void AddAdditionalPhoto(int vehicleId, string imageName)
@@ -420,114 +442,100 @@ namespace UncleAuto.Repository
         }
         public bool UpdateCar(Vehicle car)
         {
-            try
+            using (IDbConnection connection = new SqlConnection(_connectionString))
             {
-                using (IDbConnection connection = new SqlConnection(_connectionString))
-                {
-                    var m = new DynamicParameters();
-                    m.Add("@Id", car.Id);
-                    m.Add("@Title", car.Title);
-                    m.Add("@Mileage", car.Mileage);
-                    m.Add("@Make", car.Make);
-                    m.Add("@Model", car.Model);
-                    m.Add("@FuelType", car.FuelType.ToString());
-                    m.Add("@Cylinders", car.Cylinders);
-                    m.Add("@TransmissionType", car.TransmissionType.ToString());
-                    m.Add("@ExteriorColor", car.ExteriorColor.ToString());
-                    m.Add("@InteriorColor", car.InteriorColor.ToString());
-                    m.Add("@InteriorMaterial", car.InteriorMaterial.ToString());
-                    m.Add("@DriveWheels", car.DriveWheels.ToString());
-                    m.Add("@EngineVolume", car.EngineVolume);
-                    m.Add("@Category", car.Category.ToString());
-                    m.Add("@Turbo", car.Turbo);
-                    m.Add("@VinCode", car.VinCode ?? (object)DBNull.Value);
-                    m.Add("@Year", car.Year);
-                    m.Add("@Price", car.Price);
-                    m.Add("@Location", car.Location);
-                    m.Add("@Description", car.Description ?? (object)DBNull.Value);
-                    m.Add("@MainPhoto", car.MainPhoto ?? (object)DBNull.Value);
+                var m = new DynamicParameters();
+                m.Add("@Id", car.Id);
+                m.Add("@Title", car.Title);
+                m.Add("@Mileage", car.Mileage);
+                m.Add("@Make", car.Make);
+                m.Add("@Model", car.Model);
+                m.Add("@FuelType", car.FuelType.ToString());
+                m.Add("@Cylinders", car.Cylinders);
+                m.Add("@TransmissionType", car.TransmissionType.ToString());
+                m.Add("@ExteriorColor", car.ExteriorColor.ToString());
+                m.Add("@InteriorColor", car.InteriorColor.ToString());
+                m.Add("@InteriorMaterial", car.InteriorMaterial.ToString());
+                m.Add("@DriveWheels", car.DriveWheels.ToString());
+                m.Add("@EngineVolume", car.EngineVolume);
+                m.Add("@Category", car.Category.ToString());
+                m.Add("@Turbo", car.Turbo);
+                m.Add("@VinCode", car.VinCode ?? string.Empty);
+                m.Add("@Year", car.Year);
+                m.Add("@Price", car.Price);
+                m.Add("@Location", car.Location ?? string.Empty);
+                m.Add("@Description", car.Description ?? string.Empty);
+                m.Add("@MainPhoto", car.MainPhoto);
 
 
-                    m.Add("@Comfort_ClimateControl", car.CarComfortFeatures?.ClimateControl ?? false);
-                    m.Add("@Comfort_HeatedSteeringWheel", car.CarComfortFeatures?.HeatedSteeringWheel ?? false);
-                    m.Add("@Comfort_HeatedSeats", car.CarComfortFeatures?.HeatedSeats ?? false);
-                    m.Add("@Comfort_VentilatedSeats", car.CarComfortFeatures?.VentilatedSeats ?? false);
-                    m.Add("@Comfort_ElectricWindows", car.CarComfortFeatures?.ElectricWindows ?? false);
-                    m.Add("@Comfort_ElectricMirrors", car.CarComfortFeatures?.ElectricMirrors ?? false);
-                    m.Add("@Comfort_PowerSteering", car.CarComfortFeatures?.PowerSteering ?? false);
-                    m.Add("@Comfort_CentralLocking", car.CarComfortFeatures?.CentralLocking ?? false);
-                    m.Add("@Comfort_StartStopSystem", car.CarComfortFeatures?.StartStopSystem ?? false);
+                m.Add("@Comfort_ClimateControl", car.CarComfortFeatures?.ClimateControl ?? false);
+                m.Add("@Comfort_HeatedSteeringWheel", car.CarComfortFeatures?.HeatedSteeringWheel ?? false);
+                m.Add("@Comfort_HeatedSeats", car.CarComfortFeatures?.HeatedSeats ?? false);
+                m.Add("@Comfort_VentilatedSeats", car.CarComfortFeatures?.VentilatedSeats ?? false);
+                m.Add("@Comfort_ElectricWindows", car.CarComfortFeatures?.ElectricWindows ?? false);
+                m.Add("@Comfort_ElectricMirrors", car.CarComfortFeatures?.ElectricMirrors ?? false);
+                m.Add("@Comfort_PowerSteering", car.CarComfortFeatures?.PowerSteering ?? false);
+                m.Add("@Comfort_CentralLocking", car.CarComfortFeatures?.CentralLocking ?? false);
+                m.Add("@Comfort_StartStopSystem", car.CarComfortFeatures?.StartStopSystem ?? false);
 
-                    m.Add("@Interior_Sunroof", car.CarInteriorFeatures?.Sunroof ?? false);
-                    m.Add("@Interior_SeatHeating", car.CarInteriorFeatures?.SeatHeating ?? false);
-                    m.Add("@Interior_SeatMemory", car.CarInteriorFeatures?.SeatMemory ?? false);
+                m.Add("@Interior_Sunroof", car.CarInteriorFeatures?.Sunroof ?? false);
+                m.Add("@Interior_SeatHeating", car.CarInteriorFeatures?.SeatHeating ?? false);
+                m.Add("@Interior_SeatMemory", car.CarInteriorFeatures?.SeatMemory ?? false);
 
-                    m.Add("@Safety_ABS", car.CarSafetyFeatures?.ABS ?? false);
-                    m.Add("@Safety_StabilityControlSystem", car.CarSafetyFeatures?.StabilityControlSystem ?? false);
-                    m.Add("@Safety_Airbags", car.CarSafetyFeatures?.Airbags ?? false);
-                    m.Add("@Safety_CentralLockingSystem", car.CarSafetyFeatures?.CentralLockingSystem ?? false);
-                    m.Add("@Safety_ParkingSensors", car.CarSafetyFeatures?.ParkingSensors ?? false);
+                m.Add("@Safety_ABS", car.CarSafetyFeatures?.ABS ?? false);
+                m.Add("@Safety_StabilityControlSystem", car.CarSafetyFeatures?.StabilityControlSystem ?? false);
+                m.Add("@Safety_Airbags", car.CarSafetyFeatures?.Airbags ?? false);
+                m.Add("@Safety_CentralLockingSystem", car.CarSafetyFeatures?.CentralLockingSystem ?? false);
+                m.Add("@Safety_ParkingSensors", car.CarSafetyFeatures?.ParkingSensors ?? false);
 
-                    m.Add("@Multimedia_CDPlayer", car.CarMultimediaFeatures?.CDPlayer ?? false);
-                    m.Add("@Multimedia_AUX", car.CarMultimediaFeatures?.AUX ?? false);
-                    m.Add("@Multimedia_Bluetooth", car.CarMultimediaFeatures?.Bluetooth ?? false);
-                    m.Add("@Multimedia_OnBoardComputer", car.CarMultimediaFeatures?.OnBoardComputer ?? false);
+                m.Add("@Multimedia_CDPlayer", car.CarMultimediaFeatures?.CDPlayer ?? false);
+                m.Add("@Multimedia_AUX", car.CarMultimediaFeatures?.AUX ?? false);
+                m.Add("@Multimedia_Bluetooth", car.CarMultimediaFeatures?.Bluetooth ?? false);
+                m.Add("@Multimedia_OnBoardComputer", car.CarMultimediaFeatures?.OnBoardComputer ?? false);
 
-                    m.Add("@Other_AlloyWheels", car.CarOtherFeatures?.AlloyWheels ?? false);
-                    m.Add("@Other_CruiseControl", car.CarOtherFeatures?.CruiseControl ?? false);
-                    m.Add("@Other_LightSensor", car.CarOtherFeatures?.LightSensor ?? false);
+                m.Add("@Other_AlloyWheels", car.CarOtherFeatures?.AlloyWheels ?? false);
+                m.Add("@Other_CruiseControl", car.CarOtherFeatures?.CruiseControl ?? false);
+                m.Add("@Other_LightSensor", car.CarOtherFeatures?.LightSensor ?? false);
 
-                    var rowsAffected = connection.Execute("UpdateCar", m, commandType: CommandType.StoredProcedure);
-                    return rowsAffected > 0;
-                }
-            }
-            catch (Exception)
-            {
-                return false;
+                connection.Execute("UpdateCar", m, commandType: CommandType.StoredProcedure);
+                return true; // errors are thrown to the caller, which logs them
             }
         }
 
         public bool UpdateMotorcycle(Vehicle motorcycle)
         {
-            try
+            using (IDbConnection connection = new SqlConnection(_connectionString))
             {
-                using (IDbConnection connection = new SqlConnection(_connectionString))
-                {
-                    var m = new DynamicParameters();
-                    m.Add("Id", motorcycle.Id);
-                    m.Add("Title", motorcycle.Title);
-                    m.Add("Make", motorcycle.Make);
-                    m.Add("Model", motorcycle.Model);
-                    m.Add("Year", motorcycle.Year);
-                    m.Add("Price", motorcycle.Price);
-                    m.Add("Transmission", motorcycle.TransmissionType.ToString());
-                    m.Add("ExteriorColor", motorcycle.ExteriorColor.ToString());
-                    m.Add("VinCode", (motorcycle.VinCode ?? string.Empty));
-                    m.Add("Description", (motorcycle.Description ?? string.Empty));
-                    m.Add("Mileage", motorcycle.Mileage);
-                    m.Add("Cylinders", motorcycle.Cylinders.ToString());
-                    m.Add("CC", motorcycle.MotorcycleCC);
-                    m.Add("MainPhoto", (motorcycle.MainPhoto ?? string.Empty));
-                    m.Add("Location", (motorcycle.Location ?? string.Empty));
-                    m.Add("FuelType", motorcycle.FuelType.ToString());
+                var m = new DynamicParameters();
+                m.Add("Id", motorcycle.Id);
+                m.Add("Title", motorcycle.Title);
+                m.Add("Make", motorcycle.Make);
+                m.Add("Model", motorcycle.Model);
+                m.Add("Year", motorcycle.Year);
+                m.Add("Price", motorcycle.Price);
+                m.Add("Transmission", motorcycle.TransmissionType.ToString());
+                m.Add("ExteriorColor", motorcycle.ExteriorColor.ToString());
+                m.Add("VinCode", (motorcycle.VinCode ?? string.Empty));
+                m.Add("Description", (motorcycle.Description ?? string.Empty));
+                m.Add("Mileage", motorcycle.Mileage);
+                m.Add("Cylinders", motorcycle.Cylinders.ToString());
+                m.Add("CC", motorcycle.MotorcycleCC);
+                m.Add("MainPhoto", (motorcycle.MainPhoto ?? string.Empty));
+                m.Add("Location", (motorcycle.Location ?? string.Empty));
+                m.Add("FuelType", motorcycle.FuelType.ToString());
 
-                    // Motorcycle comfort features
-                    m.Add("Windshield", motorcycle.MotorcycleComfortFeatures?.Windshield ?? false);
-                    m.Add("ElectricStarter", motorcycle.MotorcycleComfortFeatures?.ElectricStarter ?? false);
+                // Motorcycle comfort features
+                m.Add("Windshield", motorcycle.MotorcycleComfortFeatures?.Windshield ?? false);
+                m.Add("ElectricStarter", motorcycle.MotorcycleComfortFeatures?.ElectricStarter ?? false);
 
-                    // Motorcycle Safety Features
-                    m.Add("ABS", motorcycle.MotorcycleSafetyFeatures?.ABS ?? false);
+                // Motorcycle Safety Features
+                m.Add("ABS", motorcycle.MotorcycleSafetyFeatures?.ABS ?? false);
 
-                    // Motorcycle Other Features
-                    m.Add("LuggageRack", motorcycle.MotorcycleOtherFeatures?.LuggageRack ?? false);
+                // Motorcycle Other Features
+                m.Add("LuggageRack", motorcycle.MotorcycleOtherFeatures?.LuggageRack ?? false);
 
-                    var rowsAffected = connection.Execute("UpdateMotorcycle", m, commandType: CommandType.StoredProcedure);
-                    return rowsAffected > 0;
-                }
-            }
-            catch (Exception)
-            {
-                return false;
+                connection.Execute("UpdateMotorcycle", m, commandType: CommandType.StoredProcedure);
+                return true; // errors are thrown to the caller, which logs them
             }
         }
 

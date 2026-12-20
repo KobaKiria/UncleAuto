@@ -233,36 +233,9 @@ namespace UncleAuto.Controllers
         }
 
         [HttpPost]
-        public IActionResult UpdateCar(Vehicle car, IFormFile MainPhotoFile,
-            List<IFormFile> AdditionalPhotoFiles, List<string> ExistingAdditionalPhotoFiles)
-        {
-            try
-            {
-                if (MainPhotoFile != null && MainPhotoFile.Length > 0)
-                {
-                    if (!IsAllowedPhoto(MainPhotoFile))
-                        return Json(new { success = false, message = "Only JPG and PNG formats are allowed for main photo." });
-
-                    DeletePhotoFile(car.MainPhoto);
-                    car.MainPhoto = SavePhoto(MainPhotoFile);
-                }
-
-                bool updateResult = _vehicleRepository.UpdateCar(car);
-                bool updatePhotosResult = RemoveDeletedAdditionalPhotos(car.Id, ExistingAdditionalPhotoFiles);
-
-                if (!updateResult && !updatePhotosResult)
-                    return Json(new { success = false, message = "Could not update car details in the database." });
-
-                AddNewAdditionalPhotos(car.Id, AdditionalPhotoFiles);
-
-                return Json(new { success = true, message = "Vehicle updated successfully." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating car {VehicleId}", car?.Id);
-                return Json(new { success = false, message = "An error occurred: " + ex.Message });
-            }
-        }
+        public IActionResult UpdateCar(Vehicle car, IFormFile MainPhotoFile, List<IFormFile> AdditionalPhotoFiles,
+            List<string> KeptPhotos, string CoverPhoto)
+            => SaveVehicleChanges(car, isCar: true, MainPhotoFile, AdditionalPhotoFiles, KeptPhotos, CoverPhoto);
 
         public IActionResult EditMotorcycleDetails(int VehicleId)
         {
@@ -278,34 +251,93 @@ namespace UncleAuto.Controllers
             return View(motorcycle);
         }
 
-        public IActionResult UpdateMotorcycle(Vehicle motorcycle, IFormFile MainPhotoFile,
-            List<IFormFile> AdditionalPhotoFiles, List<string> ExistingAdditionalPhotoFiles)
+        [HttpPost]
+        public IActionResult UpdateMotorcycle(Vehicle motorcycle, IFormFile MainPhotoFile, List<IFormFile> AdditionalPhotoFiles,
+            List<string> KeptPhotos, string CoverPhoto)
+            => SaveVehicleChanges(motorcycle, isCar: false, MainPhotoFile, AdditionalPhotoFiles, KeptPhotos, CoverPhoto);
+
+        /// <summary>
+        /// Saves the edit form. The browser sends the existing photos it kept (KeptPhotos), which of them is the
+        /// cover (CoverPhoto) or a new cover file (MainPhotoFile), and new extra photos (AdditionalPhotoFiles).
+        /// Photo names are checked against the database, so only this vehicle's own photos can be kept.
+        /// </summary>
+        private IActionResult SaveVehicleChanges(Vehicle vehicle, bool isCar, IFormFile mainPhotoFile,
+            List<IFormFile> additionalPhotoFiles, List<string> keptPhotos, string coverPhoto)
         {
+            string savedCover = null;
             try
             {
-                if (MainPhotoFile != null && MainPhotoFile.Length > 0)
-                {
-                    if (!IsAllowedPhoto(MainPhotoFile))
-                        return Json(new { success = false, message = "Only JPG and PNG formats are allowed for main photo." });
+                var state = _vehicleRepository.GetVehicleState(vehicle.Id);
+                if (state == null)
+                    return Json(new { success = false, message = "This vehicle no longer exists." });
 
-                    DeletePhotoFile(motorcycle.MainPhoto);
-                    motorcycle.MainPhoto = SavePhoto(MainPhotoFile);
+                var oldAdditional = _vehicleRepository.GetAdditionalPhotos(vehicle.Id) ?? new List<string>();
+                var ownPhotos = new HashSet<string>(oldAdditional);
+                if (!string.IsNullOrEmpty(state.MainPhoto))
+                    ownPhotos.Add(state.MainPhoto);
+
+                var kept = (keptPhotos ?? new List<string>()).Where(ownPhotos.Contains).Distinct().ToList();
+                var newFiles = (additionalPhotoFiles ?? new List<IFormFile>()).Where(f => f != null && f.Length > 0).ToList();
+                bool hasNewCover = mainPhotoFile != null && mainPhotoFile.Length > 0;
+
+                if ((hasNewCover && !IsAllowedPhoto(mainPhotoFile)) || newFiles.Any(f => !IsAllowedPhoto(f)))
+                    return Json(new { success = false, message = "Only JPG and PNG photos are allowed." });
+
+                // Pick the cover photo
+                string cover;
+                if (hasNewCover)
+                    cover = savedCover = SavePhoto(mainPhotoFile);
+                else if (!string.IsNullOrEmpty(coverPhoto) && kept.Contains(coverPhoto))
+                    cover = coverPhoto;
+                else if (kept.Count > 0)
+                    cover = kept[0];
+                else if (newFiles.Count > 0)
+                {
+                    cover = savedCover = SavePhoto(newFiles[0]);
+                    newFiles.RemoveAt(0);
+                }
+                else
+                    return Json(new { success = false, message = "Please keep at least one photo." });
+
+                vehicle.MainPhoto = cover;
+                bool updated = isCar ? _vehicleRepository.UpdateCar(vehicle) : _vehicleRepository.UpdateMotorcycle(vehicle);
+                if (!updated)
+                {
+                    DeletePhotoFile(savedCover);
+                    return Json(new { success = false, message = "Could not save the changes. Please try again." });
+                }
+                savedCover = null; // now stored in the database
+
+                // Extra photos = kept photos without the cover
+                var extra = kept.Where(p => p != cover).ToList();
+
+                foreach (var photo in oldAdditional.Except(extra))
+                {
+                    _vehicleRepository.DeleteAdditionalPhoto(vehicle.Id, photo);
+                    if (photo != cover)
+                        DeletePhotoFile(photo);   // removed by the admin
                 }
 
-                bool updateResult = _vehicleRepository.UpdateMotorcycle(motorcycle);
-                bool updatePhotosResult = RemoveDeletedAdditionalPhotos(motorcycle.Id, ExistingAdditionalPhotoFiles);
+                foreach (var photo in extra.Except(oldAdditional))
+                    _vehicleRepository.AddAdditionalPhoto(vehicle.Id, photo);   // old cover moved to the gallery
 
-                if (!updateResult && !updatePhotosResult)
-                    return Json(new { success = false, message = "Could not update motorcycle details in the database." });
+                if (!string.IsNullOrEmpty(state.MainPhoto) && state.MainPhoto != cover && !kept.Contains(state.MainPhoto))
+                    DeletePhotoFile(state.MainPhoto);
 
-                AddNewAdditionalPhotos(motorcycle.Id, AdditionalPhotoFiles);
+                AddNewAdditionalPhotos(vehicle.Id, newFiles);
 
-                return Json(new { success = true, message = "Vehicle updated successfully." });
+                if (vehicle.IsSold && !state.IsSold)
+                    _vehicleRepository.MakeVehicleSold(vehicle.Id, null);
+                else if (!vehicle.IsSold && state.IsSold)
+                    _vehicleRepository.MakeVehicleUnSold(vehicle.Id);
+
+                return Json(new { success = true, message = "Changes saved.", vehicleId = vehicle.Id });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating motorcycle {VehicleId}", motorcycle?.Id);
-                return Json(new { success = false, message = "An error occurred: " + ex.Message });
+                DeletePhotoFile(savedCover);
+                _logger.LogError(ex, "Error updating vehicle {VehicleId}", vehicle?.Id);
+                return Json(new { success = false, message = "Something went wrong while saving. Please try again." });
             }
         }
 
@@ -359,22 +391,6 @@ namespace UncleAuto.Controllers
             var path = Path.Combine(_photoFolderPath, Path.GetFileName(fileName));
             if (System.IO.File.Exists(path))
                 System.IO.File.Delete(path);
-        }
-
-        /// <summary>Deletes additional photos that the admin removed in the edit form.</summary>
-        private bool RemoveDeletedAdditionalPhotos(int vehicleId, List<string> photosToKeep)
-        {
-            bool result = true;
-            var currentPhotos = _vehicleRepository.GetAdditionalPhotos(vehicleId) ?? new List<string>();
-            var photosToDelete = currentPhotos.Except(photosToKeep ?? new List<string>()).ToList();
-
-            foreach (var photo in photosToDelete)
-            {
-                DeletePhotoFile(photo);
-                result = _vehicleRepository.DeleteAdditionalPhoto(vehicleId, photo);
-            }
-
-            return result;
         }
 
         private void AddNewAdditionalPhotos(int vehicleId, List<IFormFile> files)
