@@ -1,214 +1,168 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Mvc;
-using UncleAuto.Repository;
-using UncleAuto.Models;
-using UncleAuto.Models.Features;
-using System.IO;
-using System.Configuration;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using UncleAuto.Helpers;
-using UncleAuto.Fileter;
+using UncleAuto.Models;
+using UncleAuto.Repository;
 
 namespace UncleAuto.Controllers
 {
+    // Every action in this controller requires a logged-in admin, except the ones marked [AllowAnonymous].
+    [Authorize]
     public class AdminController : Controller
     {
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
+
         private readonly VehicleRepository _vehicleRepository;
         private readonly AdminRepository _adminRepository;
+        private readonly ILogger<AdminController> _logger;
+        private readonly string _photoFolderPath;
 
-        public AdminController()
+        public AdminController(
+            VehicleRepository vehicleRepository,
+            AdminRepository adminRepository,
+            IWebHostEnvironment environment,
+            IConfiguration configuration,
+            ILogger<AdminController> logger)
         {
-            _vehicleRepository = new VehicleRepository();
-            _adminRepository = new AdminRepository();
+            _vehicleRepository = vehicleRepository;
+            _adminRepository = adminRepository;
+            _logger = logger;
+
+            var photoFolder = configuration["VehiclePhotoPath"] ?? "UcleAutoPhotos";
+            _photoFolderPath = Path.Combine(environment.WebRootPath, photoFolder);
+            Directory.CreateDirectory(_photoFolderPath);
         }
 
-        [AdminAuthorize]
-        public ActionResult Admin()
+        public IActionResult Admin()
         {
             return View();
         }
 
-        public ActionResult Login()
+        [AllowAnonymous]
+        public IActionResult Login()
         {
             return View();
         }
 
+        [AllowAnonymous]
         [HttpPost]
-        public ActionResult Login(string username, string password)
+        public async Task<IActionResult> Login(string username, string password)
         {
             var admin = _adminRepository.GetAdminByUsername(username);
-            if (admin != null)
+            if (admin != null && admin.PasswordHash == PasswordHelper.HashPassword(password ?? string.Empty))
             {
-                var inputPasswordHash = PasswordHelper.HashPassword(password);
-                if (admin.PasswordHash == inputPasswordHash)
+                var claims = new List<Claim>
                 {
-                    Session["AdminId"] = admin.Id;
-                    return RedirectToAction("Admin", "Admin"); 
-                }
+                    new Claim(ClaimTypes.NameIdentifier, admin.Id.ToString()),
+                    new Claim(ClaimTypes.Name, admin.Username),
+                };
+                var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+                return RedirectToAction("Admin", "Admin");
             }
 
             ViewBag.Error = "Invalid username or password";
             return View();
         }
 
-        public ActionResult AddModelAndMake()
+        public IActionResult AddModelAndMake()
         {
             return View();
         }
 
-        public ActionResult Logout()
+        [AllowAnonymous]
+        public async Task<IActionResult> Logout()
         {
-            Session.Clear();
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login");
         }
 
-        [AdminAuthorize]
         [HttpPost]
-        public JsonResult AddNewCar(Vehicle car, HttpPostedFileBase MainPhotoFile, IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles)
+        public IActionResult AddNewCar(Vehicle car, IFormFile MainPhotoFile, List<IFormFile> AdditionalPhotoFiles)
         {
             try
             {
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-
-                if (MainPhotoFile == null || MainPhotoFile.ContentLength == 0)
-                {
+                if (MainPhotoFile == null || MainPhotoFile.Length == 0)
                     return Json(new { success = false, message = "Main photo is required." });
-                }
 
-                string extension = Path.GetExtension(MainPhotoFile.FileName)?.ToLower();
-                if (!allowedExtensions.Contains(extension))
-                {
+                if (!IsAllowedPhoto(MainPhotoFile))
                     return Json(new { success = false, message = "Only JPG and PNG formats are allowed." });
-                }
 
-                string newFileName = Guid.NewGuid().ToString() + extension;
-
-                string uploadPath = Server.MapPath(ConfigurationManager.AppSettings["VehiclePhotoPath"]);
-                if (!string.IsNullOrWhiteSpace(uploadPath))
-                {
-                    MainPhotoFile.InputStream.Position = 0;
-                    MainPhotoFile.SaveAs(Path.Combine(uploadPath, newFileName));
-                }
-
-                car.MainPhoto = newFileName;
+                car.MainPhoto = SavePhoto(MainPhotoFile);
 
                 int newCarId = _vehicleRepository.AddNewCar(car);
-
                 if (newCarId == 0)
-                {
                     return Json(new { success = false, message = "Could not add the car to the database." });
-                }
 
-
-                if (AdditionalPhotoFiles != null && AdditionalPhotoFiles.Any())
+                foreach (var file in AdditionalPhotoFiles ?? new List<IFormFile>())
                 {
-                    foreach (var file in AdditionalPhotoFiles)
-                    {
-                        if (file != null && file.ContentLength > 0)
-                        {
-                            string additionalPhotoExtension = Path.GetExtension(file.FileName)?.ToLower();
-                            if (!allowedExtensions.Contains(additionalPhotoExtension))
-                            {
-                                return Json(new { success = false, message = "Only JPG and PNG formats are allowed." });
-                            }
+                    if (file == null || file.Length == 0)
+                        continue;
 
-                            string newAdditionalFileName = Guid.NewGuid().ToString() + additionalPhotoExtension;
-                            string additionalFilePath = Path.Combine(uploadPath, newAdditionalFileName);
+                    if (!IsAllowedPhoto(file))
+                        return Json(new { success = false, message = "Only JPG and PNG formats are allowed." });
 
-                            try
-                            {
-                                file.SaveAs(additionalFilePath);
-
-                                _vehicleRepository.AddAdditionalPhoto(newCarId, newAdditionalFileName);
-                            }
-                            catch (Exception ex)
-                            {
-                                return Json(new { success = false, message = ex });
-                            }
-                        }
-                    }
+                    _vehicleRepository.AddAdditionalPhoto(newCarId, SavePhoto(file));
                 }
 
                 return Json(new { success = true, message = "Car and all photos added successfully." });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error adding a new car");
                 return Json(new { success = false, message = ex.Message });
             }
         }
 
-        public ActionResult GetCarMakes()
+        public IActionResult GetCarMakes()
         {
-            var makes = _vehicleRepository.GetCarMakes();
-            return Json(makes, JsonRequestBehavior.AllowGet);
+            return Json(_vehicleRepository.GetCarMakes());
         }
 
-        public ActionResult GetCarModels(string makeName)
+        public IActionResult GetCarModels(string makeName)
         {
-            var models = _vehicleRepository.GetCarModels(makeName);
-            return Json(models, JsonRequestBehavior.AllowGet);
+            return Json(_vehicleRepository.GetCarModels(makeName));
         }
 
-        public ActionResult GetMotorcycleMakes()
-        { 
-            var makes = _vehicleRepository.GetMotorcycleMakes();
-            return Json(makes, JsonRequestBehavior.AllowGet);
-        }
-
-        public ActionResult GetMotorcycleModels(string makeName)
+        public IActionResult GetMotorcycleMakes()
         {
-            var models = _vehicleRepository.GetMotorcycleModels(makeName);
-            return Json(models, JsonRequestBehavior.AllowGet);
+            return Json(_vehicleRepository.GetMotorcycleMakes());
         }
 
-        [AdminAuthorize]
-        public ActionResult AddNewMotorcycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile)
+        public IActionResult GetMotorcycleModels(string makeName)
+        {
+            return Json(_vehicleRepository.GetMotorcycleModels(makeName));
+        }
+
+        public IActionResult AddNewMotorcycle(Vehicle motorcycle, IFormFile MainPhotoFile)
         {
             try
             {
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-
-                if (MainPhotoFile == null || MainPhotoFile.ContentLength == 0)
-                {
+                if (MainPhotoFile == null || MainPhotoFile.Length == 0)
                     return Json(new { success = false, message = "Main photo is required." });
-                }
 
-                string extension = Path.GetExtension(MainPhotoFile.FileName)?.ToLower();
-                if (!allowedExtensions.Contains(extension))
-                {
+                if (!IsAllowedPhoto(MainPhotoFile))
                     return Json(new { success = false, message = "Only JPG and PNG formats are allowed." });
-                }
 
-                string newFileName = Guid.NewGuid().ToString() + extension;
+                motorcycle.MainPhoto = SavePhoto(MainPhotoFile);
 
-                string uploadPath = Server.MapPath(ConfigurationManager.AppSettings["VehiclePhotoPath"]);
-                if (!string.IsNullOrWhiteSpace(uploadPath))
-                {
-                    MainPhotoFile.InputStream.Position = 0;
-                    MainPhotoFile.SaveAs(Path.Combine(uploadPath, newFileName));
-                }
-
-                motorcycle.MainPhoto = newFileName;
-
-                bool result = _vehicleRepository.AddNewmotorcycle(motorcycle);
-
-                if (!result)
-                {
+                if (!_vehicleRepository.AddNewmotorcycle(motorcycle))
                     return Json(new { success = false, message = "Could not add the motorcycle." });
-                }
 
                 return Json(new { success = true, message = "motorcycle is added successfully." });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error adding a new motorcycle");
                 return Json(new { success = false, message = ex.Message });
             }
         }
 
-        [AdminAuthorize]
-        public JsonResult DeleteVehicle(int vehicleId)
+        public IActionResult DeleteVehicle(int vehicleId)
         {
             try
             {
@@ -217,12 +171,12 @@ namespace UncleAuto.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error deleting vehicle {VehicleId}", vehicleId);
                 return Json(new { success = false, message = ex.Message });
             }
         }
 
-        [AdminAuthorize]
-        public JsonResult MakeVehicleSold(int vehicleId, string sellingNote)
+        public IActionResult MakeVehicleSold(int vehicleId, string sellingNote)
         {
             try
             {
@@ -231,12 +185,12 @@ namespace UncleAuto.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error marking vehicle {VehicleId} as sold", vehicleId);
                 return Json(new { success = false, message = ex.Message });
             }
         }
 
-        [AdminAuthorize]
-        public JsonResult MakeVehicleUnsold(int vehicleId)
+        public IActionResult MakeVehicleUnsold(int vehicleId)
         {
             try
             {
@@ -245,14 +199,17 @@ namespace UncleAuto.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error marking vehicle {VehicleId} as unsold", vehicleId);
                 return Json(new { success = false, message = ex.Message });
             }
         }
 
-        [AdminAuthorize]
-        public ActionResult EditCarDetails(int VehicleId)
+        public IActionResult EditCarDetails(int VehicleId)
         {
             var car = _vehicleRepository.GetCarById(VehicleId);
+            if (car == null)
+                return NotFound();
+
             car.CarComfortFeatures = _vehicleRepository.GetCarComfortFeatures(VehicleId);
             car.CarInteriorFeatures = _vehicleRepository.GetCarInteriorByCarId(VehicleId);
             car.CarMultimediaFeatures = _vehicleRepository.GetCarMultimediaByCarId(VehicleId);
@@ -264,107 +221,43 @@ namespace UncleAuto.Controllers
         }
 
         [HttpPost]
-        public JsonResult UpdateCar(
-        Vehicle car,
-        HttpPostedFileBase MainPhotoFile,
-        IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles,
-        List<string> ExistingAdditionalPhotoFiles 
-    )
+        public IActionResult UpdateCar(Vehicle car, IFormFile MainPhotoFile,
+            List<IFormFile> AdditionalPhotoFiles, List<string> ExistingAdditionalPhotoFiles)
         {
             try
             {
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                string uploadFolderPath = Server.MapPath("~/UcleAutoPhotos/");
-
-                if (!Directory.Exists(uploadFolderPath))
+                if (MainPhotoFile != null && MainPhotoFile.Length > 0)
                 {
-                    Directory.CreateDirectory(uploadFolderPath);
-                }
-
-                if (MainPhotoFile != null && MainPhotoFile.ContentLength > 0)
-                {
-                    string mainPhotoExtension = Path.GetExtension(MainPhotoFile.FileName)?.ToLower();
-                    if (!allowedExtensions.Contains(mainPhotoExtension))
-                    {
+                    if (!IsAllowedPhoto(MainPhotoFile))
                         return Json(new { success = false, message = "Only JPG and PNG formats are allowed for main photo." });
-                    }
 
-                    if (!string.IsNullOrEmpty(car.MainPhoto))
-                    {
-                        string oldMainPhotoPath = Path.Combine(uploadFolderPath, car.MainPhoto);
-                        if (System.IO.File.Exists(oldMainPhotoPath))
-                        {
-                            System.IO.File.Delete(oldMainPhotoPath);
-                        }
-                    }
-
-                    string newMainFileName = Guid.NewGuid().ToString() + mainPhotoExtension;
-                    string newMainFilePath = Path.Combine(uploadFolderPath, newMainFileName);
-                    MainPhotoFile.SaveAs(newMainFilePath);
-                    car.MainPhoto = newMainFileName; 
+                    DeletePhotoFile(car.MainPhoto);
+                    car.MainPhoto = SavePhoto(MainPhotoFile);
                 }
-
 
                 bool updateResult = _vehicleRepository.UpdateCar(car);
-                bool updatePhotosResult = true;
-
-                var currentPhotosInDb = _vehicleRepository.GetAdditionalPhotos(car.Id) ?? new List<string>();
-
-                var photosToKeepFromUI = ExistingAdditionalPhotoFiles ?? new List<string>();
-
-                var photosToDelete = currentPhotosInDb.Except(photosToKeepFromUI).ToList();
-
-                foreach (var photoNameToDelete in photosToDelete)
-                {
-                    string filePathToDelete = Path.Combine(uploadFolderPath, photoNameToDelete);
-                    if (System.IO.File.Exists(filePathToDelete))
-                    {
-                        System.IO.File.Delete(filePathToDelete);
-                    }
-
-                    updatePhotosResult = _vehicleRepository.DeleteAdditionalPhoto(car.Id, photoNameToDelete);
-                }
+                bool updatePhotosResult = RemoveDeletedAdditionalPhotos(car.Id, ExistingAdditionalPhotoFiles);
 
                 if (!updateResult && !updatePhotosResult)
-                {
                     return Json(new { success = false, message = "Could not update car details in the database." });
-                }
 
-                
-                if (AdditionalPhotoFiles != null && AdditionalPhotoFiles.Any())
-                {
-                    foreach (var file in AdditionalPhotoFiles)
-                    {
-                        if (file != null && file.ContentLength > 0)
-                        {
-                            string additionalPhotoExtension = Path.GetExtension(file.FileName)?.ToLower();
-                            if (!allowedExtensions.Contains(additionalPhotoExtension))
-                            {
-                                continue;
-                            }
-
-                            string newAdditionalFileName = Guid.NewGuid().ToString() + additionalPhotoExtension;
-                            string newAdditionalFilePath = Path.Combine(uploadFolderPath, newAdditionalFileName);
-
-                            file.SaveAs(newAdditionalFilePath);
-                            _vehicleRepository.AddAdditionalPhoto(car.Id, newAdditionalFileName);
-                        }
-                    }
-                }
+                AddNewAdditionalPhotos(car.Id, AdditionalPhotoFiles);
 
                 return Json(new { success = true, message = "Vehicle updated successfully." });
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error during UpdateCar: {ex.Message} - StackTrace: {ex.StackTrace}");
+                _logger.LogError(ex, "Error updating car {VehicleId}", car?.Id);
                 return Json(new { success = false, message = "An error occurred: " + ex.Message });
             }
         }
 
-        [AdminAuthorize]
-        public ActionResult EditMotorcycleDetails(int VehicleId)
+        public IActionResult EditMotorcycleDetails(int VehicleId)
         {
             var motorcycle = _vehicleRepository.GetMotorcycleById(VehicleId);
+            if (motorcycle == null)
+                return NotFound();
+
             motorcycle.MotorcycleComfortFeatures = _vehicleRepository.GetMotorcycleComfort(VehicleId);
             motorcycle.MotorcycleOtherFeatures = _vehicleRepository.GetMotorcycleOtherFeatures(VehicleId);
             motorcycle.MotorcycleSafetyFeatures = _vehicleRepository.GetMotorcycleSafetyFeatures(VehicleId);
@@ -372,121 +265,115 @@ namespace UncleAuto.Controllers
 
             return View(motorcycle);
         }
-        
-        public ActionResult UpdateMotorcycle(Vehicle motorcycle, HttpPostedFileBase MainPhotoFile,
-        IEnumerable<HttpPostedFileBase> AdditionalPhotoFiles,
-        List<string> ExistingAdditionalPhotoFiles)
+
+        public IActionResult UpdateMotorcycle(Vehicle motorcycle, IFormFile MainPhotoFile,
+            List<IFormFile> AdditionalPhotoFiles, List<string> ExistingAdditionalPhotoFiles)
         {
             try
             {
-                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                string uploadFolderPath = Server.MapPath("~/UcleAutoPhotos/");
-
-                if (!Directory.Exists(uploadFolderPath))
+                if (MainPhotoFile != null && MainPhotoFile.Length > 0)
                 {
-                    Directory.CreateDirectory(uploadFolderPath);
-                }
-
-                if (MainPhotoFile != null && MainPhotoFile.ContentLength > 0)
-                {
-                    string mainPhotoExtension = Path.GetExtension(MainPhotoFile.FileName)?.ToLower();
-                    if (!allowedExtensions.Contains(mainPhotoExtension))
-                    {
+                    if (!IsAllowedPhoto(MainPhotoFile))
                         return Json(new { success = false, message = "Only JPG and PNG formats are allowed for main photo." });
-                    }
 
-                    if (!string.IsNullOrEmpty(motorcycle.MainPhoto))
-                    {
-                        string oldMainPhotoPath = Path.Combine(uploadFolderPath, motorcycle.MainPhoto);
-                        if (System.IO.File.Exists(oldMainPhotoPath))
-                        {
-                            System.IO.File.Delete(oldMainPhotoPath);
-                        }
-                    }
-
-                    string newMainFileName = Guid.NewGuid().ToString() + mainPhotoExtension;
-                    string newMainFilePath = Path.Combine(uploadFolderPath, newMainFileName);
-                    MainPhotoFile.SaveAs(newMainFilePath);
-                    motorcycle.MainPhoto = newMainFileName;
+                    DeletePhotoFile(motorcycle.MainPhoto);
+                    motorcycle.MainPhoto = SavePhoto(MainPhotoFile);
                 }
-
 
                 bool updateResult = _vehicleRepository.UpdateMotorcycle(motorcycle);
-                bool updatePhotosResult = true;
-
-                var currentPhotosInDb = _vehicleRepository.GetAdditionalPhotos(motorcycle.Id) ?? new List<string>();
-
-                var photosToKeepFromUI = ExistingAdditionalPhotoFiles ?? new List<string>();
-
-                var photosToDelete = currentPhotosInDb.Except(photosToKeepFromUI).ToList();
-
-                foreach (var photoNameToDelete in photosToDelete)
-                {
-                    string filePathToDelete = Path.Combine(uploadFolderPath, photoNameToDelete);
-                    if (System.IO.File.Exists(filePathToDelete))
-                    {
-                        System.IO.File.Delete(filePathToDelete);
-                    }
-
-                    updatePhotosResult = _vehicleRepository.DeleteAdditionalPhoto(motorcycle.Id, photoNameToDelete);
-                }
+                bool updatePhotosResult = RemoveDeletedAdditionalPhotos(motorcycle.Id, ExistingAdditionalPhotoFiles);
 
                 if (!updateResult && !updatePhotosResult)
-                {
                     return Json(new { success = false, message = "Could not update motorcycle details in the database." });
-                }
 
-
-                if (AdditionalPhotoFiles != null && AdditionalPhotoFiles.Any())
-                {
-                    foreach (var file in AdditionalPhotoFiles)
-                    {
-                        if (file != null && file.ContentLength > 0)
-                        {
-                            string additionalPhotoExtension = Path.GetExtension(file.FileName)?.ToLower();
-                            if (!allowedExtensions.Contains(additionalPhotoExtension))
-                            {
-                                continue;
-                            }
-
-                            string newAdditionalFileName = Guid.NewGuid().ToString() + additionalPhotoExtension;
-                            string newAdditionalFilePath = Path.Combine(uploadFolderPath, newAdditionalFileName);
-
-                            file.SaveAs(newAdditionalFilePath);
-                            _vehicleRepository.AddAdditionalPhoto(motorcycle.Id, newAdditionalFileName);
-                        }
-                    }
-                }
+                AddNewAdditionalPhotos(motorcycle.Id, AdditionalPhotoFiles);
 
                 return Json(new { success = true, message = "Vehicle updated successfully." });
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error during UpdateMotorcycle: {ex.Message} - StackTrace: {ex.StackTrace}");
+                _logger.LogError(ex, "Error updating motorcycle {VehicleId}", motorcycle?.Id);
                 return Json(new { success = false, message = "An error occurred: " + ex.Message });
             }
         }
 
-        public ActionResult AddCarMake(string carMake)
+        public IActionResult AddCarMake(string carMake)
         {
             _vehicleRepository.AddCarMake(carMake);
             return Json(new { success = true, message = "Car Make Added successfully." });
         }
-        public ActionResult AddMotorcycleMake(string motorcycleMake)
+
+        public IActionResult AddMotorcycleMake(string motorcycleMake)
         {
             _vehicleRepository.AddMotorcycleMake(motorcycleMake);
             return Json(new { success = true, message = "Motorcycle Make Added successfully." });
         }
-        public ActionResult AddCarModel(int makeID, string carModel)
+
+        public IActionResult AddCarModel(int makeID, string carModel)
         {
-            _vehicleRepository.AddCarModel( makeID, carModel);
+            _vehicleRepository.AddCarModel(makeID, carModel);
             return Json(new { success = true, message = "Car Model Added successfully." });
         }
-        public ActionResult AddMotorcycleModel(int makeID, string motorcycleModel)
+
+        public IActionResult AddMotorcycleModel(int makeID, string motorcycleModel)
         {
-            _vehicleRepository.AddMotorcycleModel( makeID, motorcycleModel);
+            _vehicleRepository.AddMotorcycleModel(makeID, motorcycleModel);
             return Json(new { success = true, message = "Motorcycle Model Added successfully." });
         }
 
+        // ---------- Photo helpers ----------
+
+        private static bool IsAllowedPhoto(IFormFile file)
+        {
+            var extension = Path.GetExtension(file.FileName)?.ToLowerInvariant();
+            return AllowedExtensions.Contains(extension);
+        }
+
+        /// <summary>Saves the photo under a new random name and returns that name.</summary>
+        private string SavePhoto(IFormFile file)
+        {
+            var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName).ToLowerInvariant();
+            using var stream = new FileStream(Path.Combine(_photoFolderPath, fileName), FileMode.Create);
+            file.CopyTo(stream);
+            return fileName;
+        }
+
+        private void DeletePhotoFile(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return;
+
+            // Path.GetFileName prevents paths like "../../web.config" from escaping the photo folder.
+            var path = Path.Combine(_photoFolderPath, Path.GetFileName(fileName));
+            if (System.IO.File.Exists(path))
+                System.IO.File.Delete(path);
+        }
+
+        /// <summary>Deletes additional photos that the admin removed in the edit form.</summary>
+        private bool RemoveDeletedAdditionalPhotos(int vehicleId, List<string> photosToKeep)
+        {
+            bool result = true;
+            var currentPhotos = _vehicleRepository.GetAdditionalPhotos(vehicleId) ?? new List<string>();
+            var photosToDelete = currentPhotos.Except(photosToKeep ?? new List<string>()).ToList();
+
+            foreach (var photo in photosToDelete)
+            {
+                DeletePhotoFile(photo);
+                result = _vehicleRepository.DeleteAdditionalPhoto(vehicleId, photo);
+            }
+
+            return result;
+        }
+
+        private void AddNewAdditionalPhotos(int vehicleId, List<IFormFile> files)
+        {
+            foreach (var file in files ?? new List<IFormFile>())
+            {
+                if (file == null || file.Length == 0 || !IsAllowedPhoto(file))
+                    continue;
+
+                _vehicleRepository.AddAdditionalPhoto(vehicleId, SavePhoto(file));
+            }
+        }
     }
 }

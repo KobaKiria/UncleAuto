@@ -1,19 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Linq;
 using UncleAuto.Models;
 using Dapper;
 using UncleAuto.Models.Features;
-using System.Web.Mvc;
 
 namespace UncleAuto.Repository
 {
     public class VehicleRepository
     {
-        private static string _connectionString = ConfigurationManager.ConnectionStrings["DefaultConnection"].ToString();
+        private readonly string _connectionString;
+
+        public VehicleRepository(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString("DefaultConnection");
+        }
+
         public List<Vehicle> GetActiveVehicles()
         {
             using (IDbConnection connection = new SqlConnection(_connectionString))

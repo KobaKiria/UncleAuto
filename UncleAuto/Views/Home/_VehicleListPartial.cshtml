@@ -62,7 +62,7 @@
                                     <span class="me-3"><i class="bi bi-clock me-1"></i>@TimeHelper.FormatTimeAgo(vehicle.AddedTime)</span>
                                     <span><i class="bi bi-eye me-1"></i>@vehicle.ViewedTimes views</span>
                                 </div>
-                                @if (Session["AdminId"] != null)
+                                @if (User.Identity?.IsAuthenticated == true)
                                 {
                                     <div class="d-flex align-items-center ms-auto">
                                         <i class="bi bi-pencil action-icon-button text-info ms-2 edit-btn" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()" title="Edit Vehicle"></i>

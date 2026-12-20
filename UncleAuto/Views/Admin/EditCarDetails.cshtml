@@ -102,7 +102,7 @@
                             <select class="form-select" id="carFuelType" name="FuelType" required>
                                 @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
                                 {
-                                    <option value="@fuelType" @(Model.FuelType.ToString() == fuelType.ToString() ? "selected" : "")>@fuelType</option>
+                                    <option value="@fuelType" selected="@((bool)(Model.FuelType.ToString() == fuelType.ToString()))">@fuelType</option>
                                 }
                             </select>
                         </div>
@@ -121,7 +121,7 @@
                             <select class="form-select" id="carTransmission" name="TransmissionType" required>
                                 @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
                                 {
-                                    <option value="@transmissionType" @(Model.TransmissionType.ToString() == transmissionType.ToString() ? "selected" : "")>@transmissionType</option>
+                                    <option value="@transmissionType" selected="@((bool)(Model.TransmissionType.ToString() == transmissionType.ToString()))">@transmissionType</option>
                                 }
                             </select>
                         </div>
@@ -130,7 +130,7 @@
                             <select class="form-select" id="carExteriorColor" name="ExteriorColor">
                                 @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
                                 {
-                                    <option value="@color" @(Model.ExteriorColor.ToString() == color.ToString() ? "selected" : "")>@color</option>
+                                    <option value="@color" selected="@((bool)(Model.ExteriorColor.ToString() == color.ToString()))">@color</option>
                                 }
                             </select>
                         </div>
@@ -139,7 +139,7 @@
                             <select class="form-select" id="carInteriorColor" name="InteriorColor">
                                 @foreach (var color in Enum.GetValues(typeof(UncleAuto.Models.Color)))
                                 {
-                                    <option value="@color" @(Model.InteriorColor.ToString() == color.ToString() ? "selected" : "")>@color</option>
+                                    <option value="@color" selected="@((bool)(Model.InteriorColor.ToString() == color.ToString()))">@color</option>
                                 }
                             </select>
                         </div>
@@ -148,7 +148,7 @@
                             <select class="form-select" id="carInteriorMaterial" name="InteriorMaterial">
                                 @foreach (var material in Enum.GetValues(typeof(UncleAuto.Models.InteriorMaterial)))
                                 {
-                                    <option value="@material" @(Model.InteriorMaterial.ToString() == material.ToString() ? "selected" : "")>@material</option>
+                                    <option value="@material" selected="@((bool)(Model.InteriorMaterial.ToString() == material.ToString()))">@material</option>
                                 }
                             </select>
                         </div>
@@ -157,7 +157,7 @@
                             <select class="form-select" id="carDriveWheels" name="DriveWheels">
                                 @foreach (var drive in Enum.GetValues(typeof(UncleAuto.Models.DriveWheels)))
                                 {
-                                    <option value="@drive" @(Model.DriveWheels.ToString() == drive.ToString() ? "selected" : "")>@drive</option>
+                                    <option value="@drive" selected="@((bool)(Model.DriveWheels.ToString() == drive.ToString()))">@drive</option>
                                 }
                             </select>
                         </div>
@@ -170,7 +170,7 @@
                             <select class="form-select" id="carCategory" name="Category">
                                 @foreach (var category in Enum.GetValues(typeof(UncleAuto.Models.Category)))
                                 {
-                                    <option value="@category" @(Model.Category.ToString() == category.ToString() ? "selected" : "")>@category</option>
+                                    <option value="@category" selected="@((bool)(Model.Category.ToString() == category.ToString()))">@category</option>
                                 }
                             </select>
                         </div>

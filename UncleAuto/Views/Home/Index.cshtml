@@ -185,7 +185,7 @@
                                 <option value="">-- Select --</option>
                                 @foreach (var fuelType in Enum.GetValues(typeof(UncleAuto.Models.FuelType)))
                                 {
-                                    <option value="@fuelType.ToString()" @(ViewBag.CurrentFuelType != null && ViewBag.CurrentFuelType.ToString() == fuelType.ToString() ? "selected" : "")>@fuelType.ToString()</option>
+                                    <option value="@fuelType.ToString()" selected="@((bool)(ViewBag.CurrentFuelType != null && ViewBag.CurrentFuelType.ToString() == fuelType.ToString()))">@fuelType.ToString()</option>
                                 }
                             </select>
                         </div>
@@ -195,7 +195,7 @@
                                 <option value="">-- Select --</option>
                                 @foreach (var transmissionType in Enum.GetValues(typeof(UncleAuto.Models.TransmissionType)))
                                 {
-                                    <option value="@transmissionType.ToString()" @(ViewBag.CurrentTransmissionType != null && ViewBag.CurrentTransmissionType.ToString() == transmissionType.ToString() ? "selected" : "")>@transmissionType.ToString()</option>
+                                    <option value="@transmissionType.ToString()" selected="@((bool)(ViewBag.CurrentTransmissionType != null && ViewBag.CurrentTransmissionType.ToString() == transmissionType.ToString()))">@transmissionType.ToString()</option>
                                 }
                             </select>
                         </div>
@@ -239,7 +239,7 @@
     </div>
 
     <div id="vehiclesList">
-        @Html.Partial("_VehicleListPartial", Model)
+        <partial name="_VehicleListPartial" model="Model" />
     </div>
 </main>
 <div class="modal fade" id="actionConfirmationModal" tabindex="-1" aria-labelledby="actionConfirmationModalLabel" aria-hidden="true">

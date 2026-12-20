@@ -1,12 +1,5 @@
-﻿using Fluent.Infrastructure.FluentModel;
-using System;
-using System.Collections.Generic;
-using System.Drawing.Printing;
-using System.Web.Mvc;
-using UncleAuto.Fileter;
-using UncleAuto.Models;
+using Microsoft.AspNetCore.Mvc;
 using UncleAuto.Repository;
-
 
 namespace UncleAuto.Controllers
 {
@@ -14,12 +7,12 @@ namespace UncleAuto.Controllers
     {
         private readonly VehicleRepository _vehicleRepository;
 
-        public HomeController()
+        public HomeController(VehicleRepository vehicleRepository)
         {
-            _vehicleRepository = new VehicleRepository();
+            _vehicleRepository = vehicleRepository;
         }
 
-        public ActionResult Index()
+        public IActionResult Index()
         {
             int pageSize = 10;
             int pageNumber = 1;
@@ -34,27 +27,25 @@ namespace UncleAuto.Controllers
 
             return View(vehicles);
         }
-        public ActionResult About()
-        {
-            ViewBag.Message = "Your application description page.";
 
+        public IActionResult About()
+        {
             return View();
         }
 
-        public ActionResult Contact()
+        public IActionResult Contact()
         {
-            ViewBag.Message = "Your contact page.";
             return View();
         }
 
-        public ActionResult GetSoldVehicles(string sortOrder, int page = 1)
+        public IActionResult GetSoldVehicles(string sortOrder, int page = 1)
         {
             if (string.IsNullOrEmpty(sortOrder))
-                sortOrder = "soldDate_desc"; 
+                sortOrder = "soldDate_desc";
 
             int pageSize = 10;
 
-            var result  = _vehicleRepository.GetSoldVehicles(page, pageSize, sortOrder);
+            var result = _vehicleRepository.GetSoldVehicles(page, pageSize, sortOrder);
 
             ViewBag.TotalPages = result.TotalPages;
             ViewBag.CurrentPage = page;
@@ -63,10 +54,10 @@ namespace UncleAuto.Controllers
         }
 
         [HttpPost]
-        public ActionResult FilterVehicles(string vehicleType, string make, string model,
-      int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo,
-      string transmissionType, string fuelType, string vinCode,
-      int? motorcycleEngineFrom, int? motorcycleEngineTo, string sortOrder, int page = 1)
+        public IActionResult FilterVehicles(string vehicleType, string make, string model,
+            int? yearFrom, int? yearTo, decimal? priceFrom, decimal? priceTo,
+            string transmissionType, string fuelType, string vinCode,
+            int? motorcycleEngineFrom, int? motorcycleEngineTo, string sortOrder, int page = 1)
         {
             int pageSize = 10;
 
@@ -81,5 +72,9 @@ namespace UncleAuto.Controllers
             return PartialView("_VehicleListPartial", result);
         }
 
+        public IActionResult Error()
+        {
+            return View();
+        }
     }
 }
