@@ -163,18 +163,18 @@ namespace UncleAuto.Repository
                     m.Add("Transmission", car.TransmissionType.ToString());
                     m.Add("InteriorColor", car.InteriorColor.ToString());
                     m.Add("DriveWheels", car.DriveWheels.ToString());
-                    m.Add("ExteriorColor", car.InteriorColor.ToString());
+                    m.Add("ExteriorColor", car.ExteriorColor.ToString());
                     m.Add("Category", car.Category.ToString());
-                    m.Add("VinCode", car.VinCode.ToString());
-                    m.Add("Description", car.Description.ToString());
+                    m.Add("VinCode", (car.VinCode ?? string.Empty));
+                    m.Add("Description", (car.Description ?? string.Empty));
                     m.Add("Mileage", car.Mileage);
                     m.Add("FuelType", car.FuelType.ToString());
                     m.Add("Cylinders", car.Cylinders.ToString());
                     m.Add("InteriorMaterial", car.InteriorMaterial.ToString());
                     m.Add("EngineVolume", car.EngineVolume);
                     m.Add("HasTurbo", car.Turbo);
-                    m.Add("MainPhoto", car.MainPhoto.ToString());
-                    m.Add("Location", car.Location.ToString());
+                    m.Add("MainPhoto", (car.MainPhoto ?? string.Empty));
+                    m.Add("Location", (car.Location ?? string.Empty));
                     m.Add("IsSold", car.IsSold.ToString());
 
                     // car comfort features
@@ -309,7 +309,7 @@ namespace UncleAuto.Repository
 
         }
 
-        public bool AddNewmotorcycle(Vehicle motorcycle)
+        public int AddNewmotorcycle(Vehicle motorcycle)
         {
             using (IDbConnection connection = new SqlConnection(_connectionString))
             {
@@ -323,13 +323,13 @@ namespace UncleAuto.Repository
                     m.Add("Price", motorcycle.Price);
                     m.Add("Transmission", motorcycle.TransmissionType.ToString());
                     m.Add("ExteriorColor", motorcycle.ExteriorColor.ToString());
-                    m.Add("VinCode", motorcycle.VinCode.ToString());
-                    m.Add("Description", motorcycle.Description.ToString());
+                    m.Add("VinCode", (motorcycle.VinCode ?? string.Empty));
+                    m.Add("Description", (motorcycle.Description ?? string.Empty));
                     m.Add("Mileage", motorcycle.Mileage);
                     m.Add("Cylinders", motorcycle.Cylinders.ToString());
                     m.Add("CC", motorcycle.MotorcycleCC);
-                    m.Add("MainPhoto", motorcycle.MainPhoto.ToString());
-                    m.Add("Location", motorcycle.Location.ToString());
+                    m.Add("MainPhoto", (motorcycle.MainPhoto ?? string.Empty));
+                    m.Add("Location", (motorcycle.Location ?? string.Empty));
                     m.Add("FuelType", motorcycle.FuelType.ToString());
                     m.Add("IsSold", motorcycle.IsSold.ToString());
 
@@ -344,12 +344,15 @@ namespace UncleAuto.Repository
                     m.Add("LuggageRack", motorcycle.MotorcycleOtherFeatures?.LuggageRack ?? false);
 
 
-                    var rowsAffected = connection.Execute("AddNewMotorcycle", m, commandType: CommandType.StoredProcedure);
-                    return rowsAffected > 0;
+                    connection.Execute("AddNewMotorcycle", m, commandType: CommandType.StoredProcedure);
+
+                    return connection.QueryFirstOrDefault<int>(
+                        "SELECT TOP 1 Id FROM Vehicles WHERE MainPhoto = @MainPhoto ORDER BY Id DESC",
+                        new { MainPhoto = motorcycle.MainPhoto });
                 }
                 catch (Exception)
                 {
-                    return false;
+                    return 0;
                 }
 
             }
@@ -499,13 +502,13 @@ namespace UncleAuto.Repository
                     m.Add("Price", motorcycle.Price);
                     m.Add("Transmission", motorcycle.TransmissionType.ToString());
                     m.Add("ExteriorColor", motorcycle.ExteriorColor.ToString());
-                    m.Add("VinCode", motorcycle.VinCode.ToString());
-                    m.Add("Description", motorcycle.Description.ToString());
+                    m.Add("VinCode", (motorcycle.VinCode ?? string.Empty));
+                    m.Add("Description", (motorcycle.Description ?? string.Empty));
                     m.Add("Mileage", motorcycle.Mileage);
                     m.Add("Cylinders", motorcycle.Cylinders.ToString());
                     m.Add("CC", motorcycle.MotorcycleCC);
-                    m.Add("MainPhoto", motorcycle.MainPhoto.ToString());
-                    m.Add("Location", motorcycle.Location.ToString());
+                    m.Add("MainPhoto", (motorcycle.MainPhoto ?? string.Empty));
+                    m.Add("Location", (motorcycle.Location ?? string.Empty));
                     m.Add("FuelType", motorcycle.FuelType.ToString());
 
                     // Motorcycle comfort features

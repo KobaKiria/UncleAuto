@@ -1,92 +1,30 @@
 ﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["FullWidth"] = true;
+
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(params string[] actions) => actions.Contains(action) ? "active" : "";
 }
 
-<style>
-    .admin-sidebar {
-        background-color: #F0F5F9;
-        padding: 20px;
-        border-radius: 0.75rem;
-        min-height: 100vh;
-        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
-    }
-
-        .admin-sidebar h5 {
-            color: #1A2A3A;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        .admin-sidebar .nav-link {
-            color: #1A2A3A;
-            font-weight: 500;
-            margin-bottom: 10px;
-            padding: 10px 15px;
-            border-radius: 0.5rem;
-            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
-        }
-
-            .admin-sidebar .nav-link:hover {
-                background-color: #CCD4DD;
-                color: #1A2A3A;
-            }
-
-            .admin-sidebar .nav-link.active {
-                background-color: #1A2A3A;
-                color: white;
-            }
-
-    .admin-content-area {
-        padding-left: 15px;
-    }
-</style>
-
-<div class="container-fluid mt-4">
-    <div class="row">
-        <div class="col-md-3">
-            <div class="admin-sidebar">
-                <h5>Admin Panel</h5>
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Admin" ? "active" : "")" href="@Url.Action("Admin", "Admin")">Add Car / Motorcycle</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "AddModels" ? "active" : "")" href="@Url.Action("AddModelAndMake", "Admin")">Add Models / Makes</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-        <div class="col-md-9 admin-content-area">
+<div class="admin-shell container-xxl py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3 col-xl-2">
+            <nav class="admin-nav">
+                <div class="admin-nav-title">Admin panel</div>
+                <a class="@Active("Admin")" href="@Url.Action("Admin", "Admin")"><i class="bi bi-plus-circle"></i> Add vehicle</a>
+                <a class="@Active("AddModelAndMake")" href="@Url.Action("AddModelAndMake", "Admin")"><i class="bi bi-tags"></i> Makes &amp; models</a>
+                <a href="@Url.Action("GetSoldVehicles", "Home")"><i class="bi bi-check2-circle"></i> Sold vehicles</a>
+                <a href="@Url.Action("Index", "Home")"><i class="bi bi-shop"></i> View website</a>
+                <hr />
+                <a href="@Url.Action("Logout", "Admin")"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </nav>
+        </aside>
+        <div class="col-lg-9 col-xl-10">
             @RenderBody()
         </div>
     </div>
 </div>
 
 @section scripts {
-    @*
-        მნიშვნელოვანია: jQuery უნდა ჩაიტვირთოს პირველ რიგში, სანამ ნებისმიერი სხვა სკრიპტი,
-        რომელიც მასზეა დამოკიდებული (მაგალითად, Bootstrap JS ან თქვენი EditCarDetails-ის სკრიპტი).
-    *@
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script>
-        // ეს console.log დაგეხმარებათ შეამოწმოთ, ჩაიტვირთა თუ არა jQuery
-        if (typeof jQuery != 'undefined') {
-            console.log('jQuery წარმატებით ჩაიტვირთა!');
-        } else {
-            console.error('jQuery ვერ ჩაიტვირთა!');
-        }
-    </script>
-
-    @*
-        თუ იყენებთ Bootstrap-ის JavaScript-ს (რომელიც jQuery-ზეა დამოკიდებული),
-        ის უნდა იყოს jQuery-ის შემდეგ.
-    *@
-    <script src="~/Scripts/bootstrap.js"></script> @* თუ ეს bundle შეიცავს Bootstrap JS-ს *@
-
-    @*
-        ეს RenderSection არის ადგილი, სადაც თქვენი კონკრეტული View-ების სკრიპტები
-        (როგორიცაა EditCarDetails.cshtml-ის სკრიპტი) ჩაიტვირთება.
-        ის უნდა იყოს jQuery-ის და მასზე დამოკიდებული სხვა ბიბლიოთეკების შემდეგ.
-    *@
     @RenderSection("scripts", required: false)
 }

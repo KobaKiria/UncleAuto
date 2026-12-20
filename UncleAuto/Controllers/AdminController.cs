@@ -109,7 +109,7 @@ namespace UncleAuto.Controllers
                     _vehicleRepository.AddAdditionalPhoto(newCarId, SavePhoto(file));
                 }
 
-                return Json(new { success = true, message = "Car and all photos added successfully." });
+                return Json(new { success = true, message = "Car and all photos added successfully.", vehicleId = newCarId });
             }
             catch (Exception ex)
             {
@@ -146,7 +146,8 @@ namespace UncleAuto.Controllers
             return Json(_vehicleRepository.GetMotorcycleModels(makeName));
         }
 
-        public IActionResult AddNewMotorcycle(Vehicle motorcycle, IFormFile MainPhotoFile)
+        [HttpPost]
+        public IActionResult AddNewMotorcycle(Vehicle motorcycle, IFormFile MainPhotoFile, List<IFormFile> AdditionalPhotoFiles)
         {
             try
             {
@@ -158,10 +159,13 @@ namespace UncleAuto.Controllers
 
                 motorcycle.MainPhoto = SavePhoto(MainPhotoFile);
 
-                if (!_vehicleRepository.AddNewmotorcycle(motorcycle))
+                int newMotorcycleId = _vehicleRepository.AddNewmotorcycle(motorcycle);
+                if (newMotorcycleId == 0)
                     return Json(new { success = false, message = "Could not add the motorcycle." });
 
-                return Json(new { success = true, message = "motorcycle is added successfully." });
+                AddNewAdditionalPhotos(newMotorcycleId, AdditionalPhotoFiles);
+
+                return Json(new { success = true, message = "Motorcycle added successfully.", vehicleId = newMotorcycleId });
             }
             catch (Exception ex)
             {
