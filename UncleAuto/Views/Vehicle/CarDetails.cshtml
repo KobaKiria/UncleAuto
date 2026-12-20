@@ -1,499 +1,65 @@
 ﻿@model UncleAuto.Models.Vehicle
 
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = $"{Model.Title} {Model.Year}";
+    ViewData["FullWidth"] = true;
 
-    if (Model == null)
+    var comfort = Model.CarComfortFeatures ?? new UncleAuto.Models.Features.CarComfort();
+    var interior = Model.CarInteriorFeatures ?? new UncleAuto.Models.Features.CarInterior();
+    var multimedia = Model.CarMultimediaFeatures ?? new UncleAuto.Models.Features.CarMultimedia();
+    var safety = Model.CarSafetyFeatures ?? new UncleAuto.Models.Features.CarSafety();
+    var other = Model.CarOtherFeatures ?? new UncleAuto.Models.Features.CarOtherFeature();
+
+    var display = new VehicleDetailsDisplay
     {
-        ViewBag.Title = "Vehicle Not Found";
-    }
-    else
-    {
-        ViewBag.Title = Model.Title + " - " + Model.Year + " Details";
-    }
+        Vehicle = Model,
+        Specs =
+        {
+            new SpecItem("bi-speedometer2", "Mileage", Model.Mileage.ToString("N0") + " mi"),
+            new SpecItem("bi-gear-wide-connected", "Transmission", Model.TransmissionType.ToString()),
+            new SpecItem("bi-fuel-pump", "Fuel", Model.FuelType.ToString()),
+            new SpecItem("bi-lightning-charge", "Engine", Model.EngineVolume.ToString("0.0") + " L" + (Model.Turbo ? " Turbo" : "")),
+            new SpecItem("bi-cpu", "Cylinders", Model.Cylinders.ToString()),
+            new SpecItem("bi-signpost-split", "Drive", Model.DriveWheels == DriveWheels.FourXFour ? "4x4" : Model.DriveWheels.ToString()),
+            new SpecItem("bi-car-front", "Body", Model.Category.ToString()),
+            new SpecItem("bi-palette-fill", "Exterior", Model.ExteriorColor.ToString()),
+            new SpecItem("bi-palette", "Interior", Model.InteriorColor.ToString()),
+            new SpecItem("bi-grid-3x3-gap", "Upholstery", Model.InteriorMaterial.ToString()),
+            new SpecItem("bi-upc-scan", "VIN", Model.VinCode),
+        },
+        Features =
+        {
+            new FeatureGroup { Name = "Comfort" }
+                .Add(comfort.ClimateControl, "Climate control")
+                .Add(comfort.HeatedSteeringWheel, "Heated steering wheel")
+                .Add(comfort.HeatedSeats, "Heated seats")
+                .Add(comfort.VentilatedSeats, "Ventilated seats")
+                .Add(comfort.ElectricWindows, "Electric windows")
+                .Add(comfort.ElectricMirrors, "Electric mirrors")
+                .Add(comfort.PowerSteering, "Power steering")
+                .Add(comfort.CentralLocking, "Central locking")
+                .Add(comfort.StartStopSystem, "Start/Stop system"),
+            new FeatureGroup { Name = "Interior" }
+                .Add(interior.Sunroof, "Sunroof")
+                .Add(interior.SeatHeating, "Seat heating")
+                .Add(interior.SeatMemory, "Seat memory"),
+            new FeatureGroup { Name = "Multimedia" }
+                .Add(multimedia.CDPlayer, "CD player")
+                .Add(multimedia.AUX, "AUX")
+                .Add(multimedia.Bluetooth, "Bluetooth")
+                .Add(multimedia.OnBoardComputer, "On-board computer"),
+            new FeatureGroup { Name = "Safety" }
+                .Add(safety.ABS, "ABS")
+                .Add(safety.StabilityControlSystem, "Stability control")
+                .Add(safety.Airbags, "Airbags")
+                .Add(safety.CentralLockingSystem, "Central locking system")
+                .Add(safety.ParkingSensors, "Parking sensors"),
+            new FeatureGroup { Name = "Other" }
+                .Add(other.AlloyWheels, "Alloy wheels")
+                .Add(other.CruiseControl, "Cruise control")
+                .Add(other.LightSensor, "Light sensor"),
+        }
+    };
 }
 
-@if (Model == null)
-{
-    <div class="alert alert-warning">
-        No car Found
-    </div>
-}
-else
-{
-<div class="container mt-4">
-    <div class="row mb-2">
-        <div class="col-12">
-            <h2 class="mb-0">@Model.Title <small class="text-muted">@Model.Year</small></h2>
-        </div>
-    </div>
-
-    <div class="row mb-4 align-items-stretch">
-        <div class="col-md-6 d-flex flex-column">
-            <div class="car-image-container w-100 flex-grow-1 mb-3">
-                @{
-                    string imageVirtualPath = "/UcleAutoPhotos/";
-                    var allPhotos = new List<string>();
-
-                    // დაამატეთ მთავარი ფოტო
-                    if (!string.IsNullOrEmpty(Model.MainPhoto))
-                    {
-                        allPhotos.Add(Model.MainPhoto);
-                    }
-                    // დაამატეთ დამატებითი ფოტოები
-                    if (Model.AdditionalPhotos != null && Model.AdditionalPhotos.Any())
-                    {
-                        allPhotos.AddRange(Model.AdditionalPhotos);
-                    }
-
-                    // თუ საერთოდ არ არის ფოტო, აჩვენეთ Placeholder
-                    if (!allPhotos.Any())
-                    {
-                        <a href="@Url.Content("~/images/placeholder.jpg")" data-lightbox="vehicle-gallery" data-title="No Image Available">
-                            <img src="@Url.Content("~/images/placeholder.jpg")" class="img-fluid rounded w-100 h-100 main-car-image" alt="No Image"
-                                 onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
-                        </a>
-                    }
-                    else
-                    {
-                        // მთავარი დიდი სურათი - ყოველთვის სიის პირველი სურათი
-                        var mainImageUrl = imageVirtualPath + allPhotos.First();
-                        <a href="@mainImageUrl" data-lightbox="vehicle-gallery" data-title="@Model.Title - Main Photo">
-                            <img src="@mainImageUrl" class="img-fluid rounded w-100 h-100 main-car-image" alt="@Model.Title Main Photo"
-                                 onerror="this.onerror=null;this.src='https://placehold.co/800x450/cccccc/000000?text=No+Image';" />
-                        </a>
-                    }
-                }
-            </div>
-
-            @if (allPhotos.Count > 0) // თუ საერთოდ არის ფოტოები (მთავარი ან დამატებითი)
-            {
-                <div class="row g-2 mb-3 thumbnail-gallery">
-                    @foreach (var photoFileName in allPhotos.Skip(1))
-                    {
-                        var thumbnailUrl = imageVirtualPath + photoFileName;
-                        <div class="col-3 col-md-3 col-lg-2">
-                            <a href="@thumbnailUrl" data-lightbox="vehicle-gallery" data-title="@Model.Title">
-                                <img src="@thumbnailUrl" class="img-fluid rounded thumbnail-image" alt="Thumbnail"
-                                     onerror="this.onerror=null;this.src='https://placehold.co/150x100/cccccc/000000?text=No+Image';" />
-                            </a>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-
-        <div class="col-md-6 d-flex">
-            <div class="d-flex flex-column w-100 h-100">
-                <div class="mb-3">
-                    <h2 class="text-success">
-                        $@Model.Price.ToString("N0")
-                    </h2>
-                </div>
-
-                <div class="card shadow-sm flex-grow-1 d-flex flex-column">
-                    <div class="card-header bg-primary text-white">
-                        <h4 class="mb-0">Key Information Of @Model.Make @Model.Model</h4>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-speedometer2 me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Mileage</div>
-                                        <strong>@Model.Mileage.ToString("N0") ml</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-gear me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Transmission</div>
-                                        <strong>@Model.TransmissionType.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-fuel-pump me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Fuel Type</div>
-                                        <strong>@Model.FuelType.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-palette-fill me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Exterior Color</div>
-                                        <strong>@Model.ExteriorColor.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-palette me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Interior Color</div>
-                                        <strong>@Model.InteriorColor.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-speedometer me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Engine Volume</div>
-                                        <strong>
-                                            @Model.EngineVolume.ToString("0.0")
-                                            @if (Model.Turbo)
-                                            {
-                                                <span>(Turbo)</span>
-                                            }
-                                        </strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-cpu me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Cylinders</div>
-                                        <strong>@Model.Cylinders</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-car-front-fill me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Category</div>
-                                        <strong>@Model.Category.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-toggles2 me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Drive Wheels</div>
-                                        <strong>@Model.DriveWheels.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-grid-3x3-gap-fill me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">Interior Material</div>
-                                        <strong>@Model.InteriorMaterial.ToString()</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-hash me-2 fs-5"></i>
-                                    <div>
-                                        <div class="text-muted small">VIN Code</div>
-                                        <strong>@Model.VinCode</strong>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mb-4">
-        <div class="col-12 text-start">
-            <div class="d-flex gap-3 text-muted small">
-                <span><i class="bi bi-clock me-1"></i> @FormatTimeAgo(Model.AddedTime)</span>
-                <span><i class="bi bi-eye me-1"></i> @Model.ViewedTimes views</span>
-                <span><i class="bi bi-geo-alt-fill me-1"></i> @Model.Location</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Description Overview</h4>
-                </div>
-                <div class="card-body">
-                    <p>@Html.Raw(FormatDescription(Model.Description))</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Features</h4>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        @if (Model.CarComfortFeatures != null)
-                        {
-                            <div class="col-md-2 mb-4">
-                                <h5 class="mt-0 mb-3 text-muted">Comfort</h5>
-                                <div class="row">
-                                    @if (Model.CarComfortFeatures.ClimateControl)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Climate Control</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.HeatedSteeringWheel)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Heated Steering Wheel</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.HeatedSeats)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Heated Seats</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.VentilatedSeats)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Ventilated Seats</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.ElectricWindows)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Electric Windows</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.ElectricMirrors)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Electric Mirrors</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.PowerSteering)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Power Steering</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.CentralLocking)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Central Locking</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarComfortFeatures.StartStopSystem)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Start/Stop System</span>
-                                        </div>
-                                    }
-                                    @if (!Model.CarComfortFeatures.ClimateControl && !Model.CarComfortFeatures.HeatedSteeringWheel &&
-                                        !Model.CarComfortFeatures.HeatedSeats && !Model.CarComfortFeatures.VentilatedSeats &&
-                                        !Model.CarComfortFeatures.ElectricWindows && !Model.CarComfortFeatures.ElectricMirrors &&
-                                        !Model.CarComfortFeatures.PowerSteering && !Model.CarComfortFeatures.CentralLocking &&
-                                        !Model.CarComfortFeatures.StartStopSystem)
-                                    {
-                                        <div class="col-12 text-muted">No specific comfort features listed.</div>
-                                    }
-                                </div>
-                            </div>
-                        }
-
-                        @if (Model.CarInteriorFeatures != null)
-                        {
-                            <div class="col-md-2 mb-4">
-                                <h5 class="mt-0 mb-3 text-muted">Interior</h5>
-                                <div class="row">
-                                    @if (Model.CarInteriorFeatures.Sunroof)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Sunroof</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarInteriorFeatures.SeatHeating)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Seat Heating</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarInteriorFeatures.SeatMemory)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Seat Memory</span>
-                                        </div>
-                                    }
-                                    @if (!Model.CarInteriorFeatures.Sunroof && !Model.CarInteriorFeatures.SeatHeating && !Model.CarInteriorFeatures.SeatMemory)
-                                    {
-                                        <div class="col-12 text-muted">No specific interior features listed.</div>
-                                    }
-                                </div>
-                            </div>
-                        }
-
-                        @if (Model.CarMultimediaFeatures != null)
-                        {
-                            <div class="col-md-2 mb-4">
-                                <h5 class="mt-0 mb-3 text-muted">Multimedia</h5>
-                                <div class="row">
-                                    @if (Model.CarMultimediaFeatures.CDPlayer)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">CD Player</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarMultimediaFeatures.AUX)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">AUX</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarMultimediaFeatures.Bluetooth)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Bluetooth</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarMultimediaFeatures.OnBoardComputer)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">On-Board Computer</span>
-                                        </div>
-                                    }
-                                    @if (!Model.CarMultimediaFeatures.CDPlayer && !Model.CarMultimediaFeatures.AUX &&
-                                        !Model.CarMultimediaFeatures.Bluetooth && !Model.CarMultimediaFeatures.OnBoardComputer)
-                                    {
-                                        <div class="col-12 text-muted">No specific multimedia features listed.</div>
-                                    }
-                                </div>
-                            </div>
-                        }
-
-                        @if (Model.CarSafetyFeatures != null)
-                        {
-                            <div class="col-md-2 mb-4">
-                                <h5 class="mt-0 mb-3 text-muted">Safety</h5>
-                                <div class="row">
-                                    @if (Model.CarSafetyFeatures.ABS)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">ABS</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarSafetyFeatures.StabilityControlSystem)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Stability Control System</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarSafetyFeatures.Airbags)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Airbags</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarSafetyFeatures.CentralLockingSystem)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Central Locking System</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarSafetyFeatures.ParkingSensors)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Parking Sensors</span>
-                                        </div>
-                                    }
-                                    @if (!Model.CarSafetyFeatures.ABS && !Model.CarSafetyFeatures.StabilityControlSystem &&
-                                        !Model.CarSafetyFeatures.Airbags && !Model.CarSafetyFeatures.CentralLockingSystem &&
-                                        !Model.CarSafetyFeatures.ParkingSensors)
-                                    {
-                                        <div class="col-12 text-muted">No specific safety features listed.</div>
-                                    }
-                                </div>
-                            </div>
-                        }
-
-                        @if (Model.CarOtherFeatures != null)
-                        {
-                            <div class="col-md-2 mb-4">
-                                <h5 class="mt-0 mb-3 text-muted">Other</h5>
-                                <div class="row">
-                                    @if (Model.CarOtherFeatures.AlloyWheels)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Alloy Wheels</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarOtherFeatures.CruiseControl)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Cruise Control</span>
-                                        </div>
-                                    }
-                                    @if (Model.CarOtherFeatures.LightSensor)
-                                    {
-                                        <div class="col-12 mb-2 d-flex align-items-center">
-                                            <i class="bi bi-check-circle me-2 text-success"></i> <span class="small">Light Sensor</span>
-                                        </div>
-                                    }
-                                    @if (!Model.CarOtherFeatures.AlloyWheels && !Model.CarOtherFeatures.CruiseControl && !Model.CarOtherFeatures.LightSensor)
-                                    {
-                                        <div class="col-12 text-muted">No specific other features listed.</div>
-                                    }
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-}
-
-@functions {
-    public string FormatTimeAgo(DateTime addedTime)
-    {
-        var timeSpan = DateTime.Now - addedTime;
-
-        if (timeSpan.TotalMinutes < 60)
-        {
-            return $"{timeSpan.Minutes} minute{(timeSpan.Minutes == 1 ? "" : "s")} ago";
-        }
-        else if (timeSpan.TotalHours < 24)
-        {
-            return $"{timeSpan.Hours} hour{(timeSpan.Hours == 1 ? "" : "s")} ago";
-        }
-        else if (timeSpan.TotalDays < 7)
-        {
-            return $"{timeSpan.Days} day{(timeSpan.Days == 1 ? "" : "s")} ago";
-        }
-        else
-        {
-            return addedTime.ToString("yyyy-MM-dd");
-        }
-    }
-
-    public string FormatDescription(string description)
-    {
-        if (string.IsNullOrEmpty(description))
-        {
-            return string.Empty;
-        }
-        return description.Replace("\n", "<br />");
-    }
-
-}
+<partial name="_VehicleDetails" model="display" />

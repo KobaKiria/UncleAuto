@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -33,6 +33,27 @@ namespace UncleAuto.Repository
                 m.Add("VehicleId", VehicleId);
 
                 return connection.Query<string>("sp_GetAdditionalPhotos", m, commandType: CommandType.StoredProcedure).ToList();
+            }
+        }
+
+        /// <summary>
+        /// Loads the additional photos of many vehicles with one query (used by the vehicle list slider).
+        /// </summary>
+        public Dictionary<int, List<string>> GetAdditionalPhotosForVehicles(IEnumerable<int> vehicleIds)
+        {
+            var ids = vehicleIds?.Distinct().ToList() ?? new List<int>();
+            if (ids.Count == 0)
+                return new Dictionary<int, List<string>>();
+
+            using (IDbConnection connection = new SqlConnection(_connectionString))
+            {
+                var rows = connection.Query<(int VehicleID, string ImageName)>(
+                    "SELECT VehicleID, ImageName FROM AdditionalPhotos WHERE VehicleID IN @ids ORDER BY ID",
+                    new { ids });
+
+                return rows
+                    .GroupBy(r => r.VehicleID)
+                    .ToDictionary(g => g.Key, g => g.Select(r => r.ImageName).ToList());
             }
         }
 

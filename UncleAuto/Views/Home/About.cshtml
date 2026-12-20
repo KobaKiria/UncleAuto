@@ -1,40 +1,52 @@
-﻿@{
+@{
     ViewBag.Title = "About Us";
+    ViewData["FullWidth"] = true;
 }
 
-<main aria-labelledby="title" class="container my-5">
-    <h2 id="title" class="text-center mb-4">@ViewBag.Title</h2>
+<section class="page-hero">
+    <div class="container">
+        <h1>About PNA Auto</h1>
+        <p>New Jersey auto dealership since February 2021</p>
+    </div>
+</section>
 
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <p>
-                <strong>PNA Auto LLC</strong>, founded in February 2021, is a New Jersey–based auto dealership serving customers both in the United States and overseas.
-                Our mission is simple: <strong>to offer quality vehicles at fair and competitive prices</strong>.
-            </p>
-
-            <p>
-                We specialize in selling both fully operational vehicles and damaged cars — perfect for those
-                looking for affordable options or restoration projects. Every vehicle listed on our website is owned
-                directly by our company, ensuring that you see accurate descriptions and real photos.
-            </p>
-
-            <p>
-                Our lot is located in New Jersey
-                (<a href="https://share.google/QG1QYcPi3FhigZf4Y" target="_blank">View on map</a>),
-                from where we ship vehicles nationwide and internationally.
-            </p>
-
-            <p>
-                <em>
-                    At PNA Auto LLC, we value transparency, trust, and customer satisfaction above all.
-                    Whether you're buying locally or from abroad, we strive to make your car-buying experience
-                    simple, honest, and hassle-free.
-                </em>
-            </p>
+<main class="container">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel h-100">
+                <p class="fs-5">
+                    <strong>PNA Auto LLC</strong> is a New Jersey–based auto dealership serving customers in the United States and overseas.
+                    Our mission is simple: <strong>quality vehicles at fair and competitive prices</strong>.
+                </p>
+                <p>
+                    We sell both fully operational vehicles and damaged cars, perfect if you are looking for an affordable option
+                    or a restoration project. Every vehicle on this website is owned directly by our company, so you see accurate
+                    descriptions and real photos.
+                </p>
+                <p class="mb-0">
+                    <em>We value transparency, trust and customer satisfaction above all. Whether you buy locally or from abroad,
+                    we make your car-buying experience simple, honest and hassle-free.</em>
+                </p>
+            </div>
         </div>
-
-        @*<div class="col-md-6 text-center">
-            <img src="~/images/about_us_parking.jpg" alt="PNA Auto LLC Parking Lot" class="img-fluid rounded shadow">
-        </div>*@
+        <div class="col-lg-5">
+            <div class="d-grid gap-3">
+                <div class="contact-card">
+                    <div class="icon"><i class="bi bi-shield-check"></i></div>
+                    <div><strong>Company-owned vehicles</strong><div class="text-muted small">Real photos and honest descriptions</div></div>
+                </div>
+                <div class="contact-card">
+                    <div class="icon"><i class="bi bi-truck"></i></div>
+                    <div><strong>Shipping worldwide</strong><div class="text-muted small">Nationwide and international delivery</div></div>
+                </div>
+                <div class="contact-card">
+                    <div class="icon"><i class="bi bi-geo-alt"></i></div>
+                    <div>
+                        <strong>Our lot in New Jersey</strong>
+                        <div class="small"><a href="https://share.google/QG1QYcPi3FhigZf4Y" target="_blank" rel="noopener">View on map <i class="bi bi-box-arrow-up-right"></i></a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </main>

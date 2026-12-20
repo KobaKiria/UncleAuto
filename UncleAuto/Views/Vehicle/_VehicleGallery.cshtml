@@ -1,0 +1,67 @@
+@model UncleAuto.Models.Vehicle
+
+@{
+    var photos = new List<string>();
+    if (!string.IsNullOrEmpty(Model.MainPhoto)) { photos.Add(Model.MainPhoto); }
+    if (Model.AdditionalPhotos != null) { photos.AddRange(Model.AdditionalPhotos.Where(p => !string.IsNullOrEmpty(p))); }
+}
+
+<div class="gallery">
+    <div class="gallery-main">
+        @if (photos.Count == 0)
+        {
+            <img src="https://placehold.co/1200x750/1e293b/94a3b8?text=No+photo" alt="No photo available" style="cursor:default" />
+        }
+        else
+        {
+            <div id="detailsCarousel" class="carousel slide" data-bs-interval="false" data-bs-touch="true">
+                <div class="carousel-inner">
+                    @for (int i = 0; i < photos.Count; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <a href="/UcleAutoPhotos/@photos[i]" data-lightbox="vehicle-gallery" data-title="@Model.Title">
+                                <img src="/UcleAutoPhotos/@photos[i]" alt="@Model.Title photo @(i + 1)" loading="@(i == 0 ? "eager" : "lazy")" />
+                            </a>
+                        </div>
+                    }
+                </div>
+                @if (photos.Count > 1)
+                {
+                    <button class="carousel-control-prev" type="button" data-bs-target="#detailsCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous photo</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#detailsCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next photo</span>
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    @if (photos.Count > 1)
+    {
+        <div class="gallery-thumbs" id="galleryThumbs">
+            @for (int i = 0; i < photos.Count; i++)
+            {
+                <button type="button" data-bs-target="#detailsCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Show photo @(i + 1)">
+                    <img src="/UcleAutoPhotos/@photos[i]" alt="" loading="lazy" />
+                </button>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    // Highlight the thumbnail of the photo that is currently shown.
+    document.addEventListener("DOMContentLoaded", function () {
+        var carousel = document.getElementById("detailsCarousel");
+        var thumbs = document.querySelectorAll("#galleryThumbs button");
+        if (!carousel || !thumbs.length) return;
+        carousel.addEventListener("slid.bs.carousel", function (e) {
+            thumbs.forEach(function (t, i) { t.classList.toggle("active", i === e.to); });
+            thumbs[e.to].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        });
+    });
+</script>

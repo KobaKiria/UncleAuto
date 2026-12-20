@@ -1,94 +1,122 @@
 ﻿@model UncleAuto.Models.PagedVehiclesResult
-@using UncleAuto.Helpers
 
 @{
-    ViewBag.Title = "_VehicleListPartial";
+    var isAdmin = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="d-flex flex-column gap-3">
-    @if (Model != null && Model.Vehicles != null && Model.Vehicles.Any())
-    {
-        foreach (var vehicle in Model.Vehicles)
+@if (Model?.Vehicles != null && Model.Vehicles.Any())
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @foreach (var vehicle in Model.Vehicles)
         {
-            <div class="card shadow-sm h-100">
-                <div class="row g-0">
-                    <div class="col-md-4">
-                        <div class="image-container">
-                            <a class="vehicle-detail-link" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()">
-                                @{
-                                    string imageVirtualPath = "/UcleAutoPhotos/";
-                                    var imageUrl = !string.IsNullOrEmpty(vehicle.MainPhoto) ? imageVirtualPath + vehicle.MainPhoto : Url.Content("~/images/placeholder.jpg");
-                                }
-                                <img src="@imageUrl" class="card-img" alt="@vehicle.Title Photo">
+            var photos = new List<string>();
+            if (!string.IsNullOrEmpty(vehicle.MainPhoto)) { photos.Add(vehicle.MainPhoto); }
+            if (vehicle.AdditionalPhotos != null) { photos.AddRange(vehicle.AdditionalPhotos.Where(p => !string.IsNullOrEmpty(p))); }
+
+            var carouselId = "vehicle-carousel-" + vehicle.Id;
+            var type = vehicle.Type.ToString();
+            var isMotorcycle = vehicle.Type == UncleAuto.Models.VehicleType.Motorcycle;
+
+            <div class="col">
+                <article class="vehicle-card h-100">
+                    <div class="vehicle-media">
+                        @if (photos.Count == 0)
+                        {
+                            <a class="vehicle-detail-link" data-vehicle-id="@vehicle.Id" data-vehicle-type="@type">
+                                <img src="https://placehold.co/800x600/1e293b/94a3b8?text=No+photo" alt="No photo available" />
                             </a>
-                        </div>
-                    </div>
-
-                    <div class="col-md-8">
-                        <div class="card-body d-flex flex-column justify-content-between h-100 py-3">
-
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h5 class="card-title mb-0">
-                                    <a class="vehicle-detail-link text-decoration-none text-dark" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()">
-                                        @vehicle.Title <small class="text-muted">@vehicle.Year</small>
-                                    </a>
-                                </h5>
-                                <div class="d-flex align-items-center flex-shrink-0 ms-3">
-                                    <h4 class="mb-0 text-custom-dark-blue">$@vehicle.Price.ToString("N0")</h4>
-                                </div>
-                            </div>
-
-                            <div class="row gx-2 gy-1 mb-2 small text-muted">
-                                <div class="col-6 d-flex align-items-center">
-                                    <i class="bi bi-speedometer me-2" title="Mileage"></i>
-                                    <span>Mileage: <span class="fw-bold">@vehicle.Mileage.ToString("N0") km</span></span>
-                                </div>
-                                <div class="col-6 d-flex align-items-center">
-                                    <i class="bi bi-gear-wide-connected me-2" title="Transmission"></i>
-                                    <span>Transmission: <span class="fw-bold">@vehicle.TransmissionType.ToString()</span></span>
-                                </div>
-                                <div class="col-6 d-flex align-items-center">
-                                    <i class="bi bi-fuel-pump me-2" title="Fuel Type"></i>
-                                    <span>Fuel Type: <span class="fw-bold">@vehicle.FuelType.ToString()</span></span>
-                                </div>
-                                <div class="col-6 d-flex align-items-center">
-                                    <i class="bi bi-palette me-2" title="Color"></i>
-                                    <span>Color: <span class="fw-bold">@vehicle.ExteriorColor.ToString()</span></span>
-                                </div>
-                            </div>
-
-                            <div class="d-flex align-items-center justify-content-between text-muted small mt-auto">
-                                <div>
-                                    <span class="me-3"><i class="bi bi-clock me-1"></i>@TimeHelper.FormatTimeAgo(vehicle.AddedTime)</span>
-                                    <span><i class="bi bi-eye me-1"></i>@vehicle.ViewedTimes views</span>
-                                </div>
-                                @if (User.Identity?.IsAuthenticated == true)
+                        }
+                        else
+                        {
+                            <div id="@carouselId" class="carousel slide" data-bs-interval="false" data-bs-touch="true">
+                                @if (photos.Count > 1)
                                 {
-                                    <div class="d-flex align-items-center ms-auto">
-                                        <i class="bi bi-pencil action-icon-button text-info ms-2 edit-btn" data-vehicle-id="@vehicle.Id" data-vehicle-type="@vehicle.Type.ToString()" title="Edit Vehicle"></i>
-                                        <i class="bi bi-tag-fill action-icon-button text-warning ms-2 mark-as-sold-btn" data-vehicle-id="@vehicle.Id" title="Mark as Sold"></i>
-                                        <i class="bi bi-trash-fill action-icon-button text-danger ms-2 delete-vehicle-btn" data-vehicle-id="@vehicle.Id" title="Delete Vehicle"></i>
+                                    <div class="carousel-indicators">
+                                        @for (int i = 0; i < Math.Min(photos.Count, 8); i++)
+                                        {
+                                            <button type="button" data-bs-target="#@carouselId" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Photo @(i + 1)"></button>
+                                        }
                                     </div>
                                 }
+                                <div class="carousel-inner">
+                                    @for (int i = 0; i < photos.Count; i++)
+                                    {
+                                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                                            <a class="vehicle-detail-link" data-vehicle-id="@vehicle.Id" data-vehicle-type="@type">
+                                                <img src="/UcleAutoPhotos/@photos[i]" alt="@vehicle.Title photo @(i + 1)" loading="lazy" />
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                                @if (photos.Count > 1)
+                                {
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous photo</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next photo</span>
+                                    </button>
+                                }
                             </div>
+                        }
+
+                        <span class="media-badge left"><i class="bi @(isMotorcycle ? "bi-bicycle" : "bi-car-front") me-1"></i>@type</span>
+                        @if (photos.Count > 1)
+                        {
+                            <span class="media-badge right"><i class="bi bi-images me-1"></i>@photos.Count</span>
+                        }
+                    </div>
+
+                    <div class="vehicle-body">
+                        <h3 class="vehicle-title">
+                            <a class="vehicle-detail-link" data-vehicle-id="@vehicle.Id" data-vehicle-type="@type">@vehicle.Title</a>
+                        </h3>
+                        <div class="vehicle-sub">@vehicle.Year · @vehicle.Make @vehicle.Model</div>
+
+                        <div class="vehicle-price">$@vehicle.Price.ToString("N0")</div>
+
+                        <ul class="spec-chips">
+                            <li><i class="bi bi-speedometer2"></i>@vehicle.Mileage.ToString("N0") mi</li>
+                            <li><i class="bi bi-gear-wide-connected"></i>@vehicle.TransmissionType</li>
+                            <li><i class="bi bi-fuel-pump"></i>@vehicle.FuelType</li>
+                            <li><i class="bi bi-palette"></i>@vehicle.ExteriorColor</li>
+                        </ul>
+
+                        <div class="vehicle-meta">
+                            <div class="d-flex gap-3">
+                                <span><i class="bi bi-clock me-1"></i>@UncleAuto.Helpers.TimeHelper.FormatTimeAgo(vehicle.AddedTime)</span>
+                                <span><i class="bi bi-eye me-1"></i>@vehicle.ViewedTimes</span>
+                            </div>
+                            @if (isAdmin)
+                            {
+                                <div class="admin-actions">
+                                    <i class="bi bi-pencil action-icon-button text-primary edit-btn" data-vehicle-id="@vehicle.Id" data-vehicle-type="@type" title="Edit vehicle"></i>
+                                    <i class="bi bi-tag-fill action-icon-button text-warning mark-as-sold-btn" data-vehicle-id="@vehicle.Id" title="Mark as sold"></i>
+                                    <i class="bi bi-trash-fill action-icon-button text-danger delete-vehicle-btn" data-vehicle-id="@vehicle.Id" title="Delete vehicle"></i>
+                                </div>
+                            }
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
         }
-    }
-    else
-    {
-        <div class="col-12 text-center mt-5">
-            <h4>No active vehicles found.</h4>
-        </div>
-    }
-</div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <i class="bi bi-search fs-1 d-block mb-2"></i>
+        <h3 class="h5">No vehicles found</h3>
+        <p class="mb-0">Try changing or clearing the filters.</p>
+    </div>
+}
 
-@if (Model.TotalPages > 1)
+@if (Model != null && Model.TotalPages > 1)
 {
     <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
+        <ul class="pagination justify-content-center flex-wrap">
             @for (int i = 1; i <= Model.TotalPages; i++)
             {
                 <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
@@ -98,28 +126,3 @@
         </ul>
     </nav>
 }
-
-
-<style>
-    .pagination .page-link {
-        color: #1A2A3A;
-        border: 1px solid #1A2A3A;
-        background-color: white;
-        transition: all 0.2s ease-in-out;
-    }
-
-        .pagination .page-link:hover {
-            background-color: #1A2A3A;
-            color: white;
-        }
-
-    .pagination .active .page-link {
-        background-color: #1A2A3A;
-        border-color: #1A2A3A;
-        color: white;
-    }
-
-    .pagination .page-link {
-        border-radius: 8px;
-    }
-</style>

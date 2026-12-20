@@ -1,18 +1,50 @@
-﻿@{
+@{
     ViewBag.Title = "Contact";
+    ViewData["FullWidth"] = true;
 }
 
-<main aria-labelledby="title" class="container my-5">
-    <h2 id="title" class="mb-4">@ViewBag.Title</h2>
+<section class="page-hero">
+    <div class="container">
+        <h1>Contact us</h1>
+        <p>Questions about a vehicle, shipping or payment? We're happy to help.</p>
+    </div>
+</section>
 
-    <address class="mb-4">
-        <strong>PNA Auto LLC</strong><br />
-        New Jersey, USA<br />
-        <abbr title="Phone (USA)">Phone (USA):</abbr> +1 (929) 920-8794<br />
-        <abbr title="Phone (Georgia)">Phone (Georgia):</abbr> +995 571 83 66 77
-    </address>
-
-    <address>
-        <strong>Email:</strong> <a href="mailto:Pnaauto777@gmail.com">Pnaauto777@gmail.com</a>
-    </address>
+<main class="container">
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="contact-card">
+                <div class="icon"><i class="bi bi-telephone"></i></div>
+                <div>
+                    <div class="text-muted small mb-1">Phone (USA)</div>
+                    <a href="tel:+19299208794">+1 (929) 920-8794</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="contact-card">
+                <div class="icon"><i class="bi bi-telephone"></i></div>
+                <div>
+                    <div class="text-muted small mb-1">Phone (Georgia)</div>
+                    <a href="tel:+995571836677">+995 571 83 66 77</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 col-lg-4">
+            <div class="contact-card">
+                <div class="icon"><i class="bi bi-envelope"></i></div>
+                <div>
+                    <div class="text-muted small mb-1">Email</div>
+                    <a href="mailto:Pnaauto777@gmail.com">Pnaauto777@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="panel mt-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+            <h2 class="h5 mb-1">PNA Auto LLC</h2>
+            <div class="text-muted">New Jersey, USA</div>
+        </div>
+        <a class="btn btn-accent" href="https://share.google/QG1QYcPi3FhigZf4Y" target="_blank" rel="noopener"><i class="bi bi-map me-1"></i> Open in Google Maps</a>
+    </div>
 </main>

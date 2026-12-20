@@ -118,21 +118,29 @@ namespace UncleAuto.Controllers
             }
         }
 
+        // Public: the search form on the home page uses these lists too.
+        [AllowAnonymous]
         public IActionResult GetCarMakes()
         {
             return Json(_vehicleRepository.GetCarMakes());
         }
 
+        // Public: the search form on the home page uses these lists too.
+        [AllowAnonymous]
         public IActionResult GetCarModels(string makeName)
         {
             return Json(_vehicleRepository.GetCarModels(makeName));
         }
 
+        // Public: the search form on the home page uses these lists too.
+        [AllowAnonymous]
         public IActionResult GetMotorcycleMakes()
         {
             return Json(_vehicleRepository.GetMotorcycleMakes());
         }
 
+        // Public: the search form on the home page uses these lists too.
+        [AllowAnonymous]
         public IActionResult GetMotorcycleModels(string makeName)
         {
             return Json(_vehicleRepository.GetMotorcycleModels(makeName));

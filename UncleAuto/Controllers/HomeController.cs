@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using UncleAuto.Models;
 using UncleAuto.Repository;
 
 namespace UncleAuto.Controllers
@@ -21,6 +22,8 @@ namespace UncleAuto.Controllers
                 null, null, null, null, null, null, null, null, null, null, null, null,
                 pageNumber, pageSize, "date_desc"
             );
+
+            AttachAdditionalPhotos(vehicles);
 
             ViewBag.CurrentPage = pageNumber;
             ViewBag.PageSize = pageSize;
@@ -46,6 +49,7 @@ namespace UncleAuto.Controllers
             int pageSize = 10;
 
             var result = _vehicleRepository.GetSoldVehicles(page, pageSize, sortOrder);
+            AttachAdditionalPhotos(result);
 
             ViewBag.TotalPages = result.TotalPages;
             ViewBag.CurrentPage = page;
@@ -65,11 +69,26 @@ namespace UncleAuto.Controllers
                 vehicleType, make, model, yearFrom, yearTo, priceFrom, priceTo,
                 transmissionType, fuelType, vinCode, motorcycleEngineFrom,
                 motorcycleEngineTo, page, pageSize, sortOrder);
+            AttachAdditionalPhotos(result);
 
             ViewBag.TotalPages = result.TotalPages;
             ViewBag.CurrentPage = page;
 
             return PartialView("_VehicleListPartial", result);
+        }
+
+        /// <summary>Fills AdditionalPhotos for every vehicle on the page, so the cards can show a photo slider.</summary>
+        private void AttachAdditionalPhotos(PagedVehiclesResult result)
+        {
+            if (result?.Vehicles == null || result.Vehicles.Count == 0)
+                return;
+
+            var photos = _vehicleRepository.GetAdditionalPhotosForVehicles(result.Vehicles.Select(v => v.Id));
+            foreach (var vehicle in result.Vehicles)
+            {
+                if (photos.TryGetValue(vehicle.Id, out var list))
+                    vehicle.AdditionalPhotos = list;
+            }
         }
 
         public IActionResult Error()
