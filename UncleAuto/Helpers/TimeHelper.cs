@@ -10,7 +10,12 @@ namespace UncleAuto.Helpers
         {
             var timeSpan = DateTime.Now - addedTime;
 
-            if (timeSpan.TotalMinutes < 60)
+            // Under a minute (or slightly in the future when server and database clocks differ)
+            if (timeSpan.TotalMinutes < 1)
+            {
+                return "just now";
+            }
+            else if (timeSpan.TotalMinutes < 60)
             {
                 return $"{timeSpan.Minutes} minute{(timeSpan.Minutes == 1 ? "" : "s")} ago";
             }
